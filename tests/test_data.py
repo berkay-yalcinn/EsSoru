@@ -74,3 +74,26 @@ def test_yardimci_cumle_suzgeci():
     yasak = {"burs ne zaman verilir"}
     cumleler = ["Burs ne zaman verilir?", "Yurt nerede?"]
     assert filter_aux_sentences(cumleler, yasak) == ["Yurt nerede?"]
+
+
+KENET_ORNEK = """<?xml version="1.0" encoding="UTF-8"?>
+<LexicalResource><Lexicon id="kenet">
+<LexicalEntry id="e1"><Lemma writtenForm="Açılmak" partOfSpeech="v"/><Sense id="s1" synset="S1"/></LexicalEntry>
+<LexicalEntry id="e2"><Lemma writtenForm="kapanmak" partOfSpeech="v"/><Sense id="s2" synset="S2"/></LexicalEntry>
+<LexicalEntry id="e3"><Lemma writtenForm="iki kelime" partOfSpeech="n"/><Sense id="s3" synset="S3"/></LexicalEntry>
+<LexicalEntry id="e4"><Lemma writtenForm="ücret" partOfSpeech="n"/><Sense id="s4" synset="S4"/></LexicalEntry>
+<LexicalEntry id="e5"><Lemma writtenForm="harç" partOfSpeech="n"/><Sense id="s5" synset="S4"/></LexicalEntry>
+<Synset id="S1" partOfSpeech="v"><SynsetRelation relType="antonym" target="S2"/></Synset>
+<Synset id="S2" partOfSpeech="v"/>
+<Synset id="S4" partOfSpeech="n"><SynsetRelation relType="hypernym" target="S1"/></Synset>
+</Lexicon></LexicalResource>"""
+
+
+def test_kenet_okuma(tmp_path):
+    from essoru.data import load_kenet
+    yol = tmp_path / "kenet.xml"
+    yol.write_text(KENET_ORNEK, encoding="utf-8")
+    lemma, zit = load_kenet(yol)
+    assert set(map(tuple, lemma[["lemma", "synset"]].values)) == {("açılmak", "S1"), ("kapanmak", "S2"),
+                                                                ("ücret", "S4"), ("harç", "S4")}
+    assert set(map(tuple, zit.values)) == {("S1", "S2")}
