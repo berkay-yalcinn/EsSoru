@@ -84,3 +84,16 @@ def test_sayi_ve_ikame_artirmalari():
     ik = substitution_negatives(sorular, 10, seed=1)
     assert ik and all(y == 0 and a != b and len(a.split()) == len(b.split()) for a, b, y in ik)
     assert substitution_negatives(sorular, 10, seed=1) == ik
+
+
+def test_tqp_kalip_sozlugu_ve_kapsama():
+    from essoru.extras import kalip_kapsama, tqp_kaliplari
+    ciftler = [("neden geldin", "niçin geldin")] * 3 + [("ne zaman gelir", "saat kaçta gelir")] * 3 + \
+        [("bir şey", "başka şey")]
+    s = tqp_kaliplari(ciftler, en_az=3)
+    assert (("neden",), ("niçin",)) in s and (("ne", "zaman"), ("saat", "kaçta")) in s
+    assert all(len(k) == 2 for k in s) and len(s) == 4
+    assert kalip_kapsama("Burs neden yatmadı?", "Burs niçin yatmadı?", s) == 1.0
+    assert kalip_kapsama("Burs ne zaman yatar?", "Burs saat kaçta yatar?", s) == 1.0
+    assert kalip_kapsama("Burs neden yatmadı?", "Yurt neden yok?", s) == 0.0
+    assert kalip_kapsama("Burs neden yatmadı?", "Burs neden yatmadı?", s) == 1.0
