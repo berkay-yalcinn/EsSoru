@@ -4,8 +4,10 @@ import numpy as np
 
 from essoru.corpus import read_tsv
 from essoru.evaluation import diag_accuracy
+from essoru.extras import EKLER
 from essoru.paths import DIAG, FIGS, REPORTS
 from essoru.pipeline import classifier_step as cs
+from essoru.pipeline import extras_step
 from essoru.pipeline.common import log, write_report
 from essoru.plots import dot_plot, reliability_plot
 from essoru.report import aralik, fmt, md_table
@@ -38,15 +40,17 @@ def _sinir_hucre(olcu) -> str:
 
 def run() -> dict:
     r = cs.run()
-    v, pu, sonuclar, secilen, olcu = r["v"], r["pu"], r["sonuclar"], r["secilen"], r["olcu"]
+    v, sonuclar, secilen = r["v"], r["sonuclar"], r["secilen"]
     _mlp_secimi(sonuclar, secilen)
+    e = extras_step.uygula(v, v.k, secilen, r["olcu"])
+    pu, olcu, secilen = e["pu"], e["olcu"], e["secilen"]
     tab = [(t, cs.degerlendir(v, t, tam=True)) for t in tabanlar(v)]
     en_lr = max((x for x in sonuclar if x["model"] == "LR"), key=lambda x: x["olcu"]["auc"])
     lr_pu = cs.egit(v, en_lr["ozellik"], en_lr["artirma"], en_lr["tanim"], ad=en_lr["ad"])
     lr_olcu = cs.degerlendir(v, lr_pu, tam=True)
     _degerlendirme(v, pu, olcu, tab, (lr_pu, lr_olcu), secilen)
-    _ablation(v, secilen, olcu)
-    return r
+    _ablation(v, secilen, olcu, e["alinan"])
+    return {**r, "pu": pu, "olcu": olcu, "secilen": secilen}
 
 
 def _mlp_secimi(sonuclar, secilen) -> None:
@@ -189,8 +193,11 @@ GRUPLAR = {
 }
 
 
-def _ablation(v, secilen, olcu) -> None:
+def _ablation(v, secilen, olcu, alinan=()) -> None:
     isim = v.featurizer[secilen["ozellik"]].names
+    gruplar = dict(GRUPLAR)
+    for ad in alinan:
+        gruplar[f"ek: {ad}"] = [n for n, _ in EKLER[ad](v.k)]
     satir = [["seçilen (tam)", fmt(olcu["val_acc"]), fmt(olcu["auc"]), fmt(olcu["zor_farkli"]),
               fmt(olcu["ilgisiz_ret"]), fmt(olcu["ek_min"]), fmt(olcu["degismezlik"]), fmt(olcu["tutarlilik"]), fmt(olcu["tutarlilik_ham"])]]
 
@@ -199,7 +206,7 @@ def _ablation(v, secilen, olcu) -> None:
         satir.append([ad, fmt(o["val_acc"]), fmt(o["auc"]), fmt(o["zor_farkli"]), fmt(o["ilgisiz_ret"]),
                       fmt(o["ek_min"]), fmt(o["degismezlik"]), fmt(o["tutarlilik"]), fmt(o["tutarlilik_ham"])])
 
-    for g, ozl in GRUPLAR.items():
+    for g, ozl in gruplar.items():
         sutun = [i for i, n in enumerate(isim) if n not in ozl]
         ekle(f"− {g}", cs.egit(v, secilen["ozellik"], secilen["artirma"], secilen["tanim"], sutun=sutun))
     parca = secilen["artirma"].split("+") if secilen["artirma"] != "yok" else []

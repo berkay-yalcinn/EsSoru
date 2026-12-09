@@ -8,6 +8,7 @@ import numpy as np
 from essoru.bpe import BPE
 from essoru.corpus import pairs, turkqp_questions
 from essoru.embedding import SubwordEmbedding
+from essoru.extras import EKLER, EkOzellik
 from essoru.features import PairFeaturizer
 from essoru.models import MLP, LogisticRegression, Platt, Standardizer
 from essoru.paths import ART, PROC
@@ -125,6 +126,8 @@ def load_predictor(yol=None) -> "Puanlayici":
     p = d["puanlayici"]
     k = Kaynaklar(d["sv_mod"])
     feat = k.featurizer(p["tur_egilim"], p["vektor"])
+    for ad in d.get("ekler", []):
+        feat = EkOzellik(feat, EKLER[ad](k))
     modeller = []
     for m in p["modeller"]:
         cls = MLP if m["sinif"] == "MLP" else LogisticRegression

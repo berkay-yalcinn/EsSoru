@@ -72,7 +72,7 @@ ADIMLAR = [
     ("tokenizer", "BPE: 3 korpus × 3 sözlük boyutu, morfem ölçümü, val ile seçim", _tokenizer),
     ("embedding", "Skip-gram ızgarası ve korpus kolları, val ile seçim, analiz", _embedding),
     ("soru_vektoru", "Soru vektörü seçenekleri ve TF-IDF kıyasları", _soru_vektoru),
-    ("siniflandirici", "Aday ızgarası, kabul sınırları, seçim, değerlendirme ve ablation raporları", _siniflandirici),
+    ("siniflandirici", "Aday ızgarası, sınırlar, seçim, ek geliştirmeler, değerlendirme ve ablation", _siniflandirici),
     ("hiz", "Çıkarım hızı ve adım süreleri raporu", _hiz),
     ("test", "Test kümesinde tek seferlik son değerlendirme (rapor varsa çalışmaz)", _test),
 ]
