@@ -50,10 +50,10 @@ class SubwordEmbedding:
 
     def __init__(self, dim=100, window=4, negatives=10, epochs=8, lr=0.025, subsample=1e-4,
                  min_count=2, minn=3, maxn=5, buckets=100_000, subword="ngram", bpe: BPE | None = None,
-                 batch=512, seed=42):
+                 batch=512, seed=42, tekrar="ortalama"):
         self.p = dict(dim=dim, window=window, negatives=negatives, epochs=epochs, lr=lr, subsample=subsample,
                       min_count=min_count, minn=minn, maxn=maxn, buckets=buckets, subword=subword,
-                      batch=batch, seed=seed)
+                      batch=batch, seed=seed, tekrar=tekrar)
         self.bpe = bpe
         self.words: list[str] = []
         self.w2i: dict[str, int] = {}
@@ -172,8 +172,11 @@ class SubwordEmbedding:
                 Lb = int(cnt.max())
                 sub = SUB[c, :Lb]
                 kayip, g_sub, g_U = sgns_batch(self.W_in, self.W_out, sub, cnt, hedef, etiket[:n])
-                np.add.at(self.W_out, hedef.ravel(), (-lr) * g_U.reshape(-1, d))
-                np.add.at(self.W_in, sub.ravel(), np.repeat((-lr) * g_sub, Lb, axis=0))
+                ho, hi = hedef.ravel(), sub.ravel()
+                go = g_U.reshape(-1, d) * self._olcek(ho, V)[:, None]
+                gi = np.repeat(g_sub, Lb, axis=0) * self._olcek(hi, pad + 1)[:, None]
+                np.add.at(self.W_out, ho, (-lr) * go)
+                np.add.at(self.W_in, hi, (-lr) * gi)
                 self.W_in[pad] = 0.0
                 top_kayip += kayip
                 adim += 1
@@ -182,6 +185,13 @@ class SubwordEmbedding:
                 kayit(f"dönem {ep + 1}: kayıp {gecmis[-1]:.4f}, çift {len(merk)}")
         self._norm = None
         return gecmis
+
+    def _olcek(self, idx: np.ndarray, n: int) -> np.ndarray:
+        """Aynı satır bir toplu içinde k kez geçerse gradyanı k (ya da √k) ile bölünür; sık satırların şişmesini önler."""
+        if self.p["tekrar"] == "toplam":
+            return np.ones(len(idx), dtype=np.float32)
+        k = np.bincount(idx, minlength=n)[idx].astype(np.float32)
+        return 1.0 / k if self.p["tekrar"] == "ortalama" else 1.0 / np.sqrt(k)
 
     # ---------- kullanım ----------
     def word_vector(self, kelime: str):
