@@ -4,7 +4,7 @@ import os
 import random
 import re
 
-from essoru.features import content_words, has_negation
+from essoru.features import content_words, has_negation, strip_politeness
 from essoru.qtype import KANONIK, question_type, swap_type
 from essoru.text import normalize, turkish_lower
 
@@ -123,6 +123,22 @@ def negation_negatives(sorular: list[str], n: int, seed: int) -> list[tuple[str,
         y = negate_question(q)
         if y and normalize(y) != normalize(q):
             out.append((q, y, 0))
+    r.shuffle(out)
+    return out[:n]
+
+
+def truncation_negatives(sorular: list[str], n: int, seed: int) -> list[tuple[str, str, int]]:
+    """Sorunun ilk bir ya da iki bitişik içerik kelimesinden oluşan kısa girdiyle zor negatif üretir."""
+    r = random.Random(seed)
+    out = []
+    for q in sorted(set(sorular)):
+        t = strip_politeness(q).split()
+        ic = content_words(q)
+        if len(ic) < 2:
+            continue
+        i = next(j for j, w in enumerate(t) if w in ic)
+        iki = i + 1 < len(t) and t[i + 1] in ic and r.random() < 0.5
+        out.append((" ".join(t[i:i + 2] if iki else t[i:i + 1]), q, 0))
     r.shuffle(out)
     return out[:n]
 

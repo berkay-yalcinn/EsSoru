@@ -2,8 +2,8 @@
 
 from essoru.corpus import read_tsv
 from essoru.evaluation import diag_accuracy
-from essoru.extras import EK_BILGI, EKLER, EkOzellik
-from essoru.paths import ART, DIAG, REPORTS
+from essoru.extras import ARTIRMA_EKLERI, EK_BILGI, EKLER, EkOzellik
+from essoru.paths import ART, DIAG, REPORTS, SEED
 from essoru.pipeline import classifier_step as cs
 from essoru.pipeline.common import log, secim_yaz, write_report
 from essoru.report import fmt, md_table
@@ -49,14 +49,29 @@ def uygula(v, k, secilen, olcu) -> dict:
         if _karar(o, taban):
             anahtar, taban = yeni, o
             alinan.append(ad)
-    son = dict(secilen, ozellik=anahtar,
+    artirma = secilen["artirma"]
+    for ad, (kod, uret) in ARTIRMA_EKLERI.items():
+        v.artirma[kod] = uret(v.fit_q, cs.AUG_N, SEED)
+        deneme = dict(secilen, artirma=f"{artirma}+{kod}")
+        pu = _egit(v, deneme, anahtar)
+        o = cs.degerlendir(v, pu, tam=True)
+        o["diag"] = _diag_ozet(pu, o["esik"])
+        satirlar.append((f"+ {ad} ({len(v.artirma[kod])} çift)", o, _gerekce(o, taban)))
+        log(f"ekler: {ad} acc {o['val_acc']:.3f} AUC {o['auc']:.3f} zor farklı {o['zor_farkli']:.3f} "
+            f"→ {_gerekce(o, taban)}")
+        if _karar(o, taban):
+            artirma, taban = deneme["artirma"], o
+            alinan.append(ad)
+    ozellik_ekleri = [a for a in alinan if a in EKLER]
+    son = dict(secilen, ozellik=anahtar, artirma=artirma,
                ad=secilen["ad"] + (" + " + ", ".join(alinan) if alinan else ""))
     pu = _egit(v, son, anahtar)
     pu.ad = son["ad"]
     son_olcu = cs.degerlendir(v, pu, tam=True)
-    pu.save(ART / "model.pkl", {"sv_mod": k.sv_mod, "ekler": alinan,
-                                "aday": {x: secilen[x] for x in ("artirma", "ozellik", "model", "tanim")}})
+    pu.save(ART / "model.pkl", {"sv_mod": k.sv_mod, "ekler": ozellik_ekleri,
+                                "aday": {x: son[x] for x in ("artirma", "ozellik", "model", "tanim")}})
     secim_yaz("siniflandirici", {"ad": son["ad"], "esik": son_olcu["esik"], "ekler": alinan,
+                                 "artirma": artirma,
                                  "butun_sinirlar": all(son_olcu["gecti"])})
     bilgi = [x for ad in EKLER if ad in EK_BILGI for x in EK_BILGI[ad](k)]
     _rapor(secilen["ad"], satirlar, alinan, bilgi)

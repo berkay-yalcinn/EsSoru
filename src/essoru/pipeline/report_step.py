@@ -196,7 +196,7 @@ GRUPLAR = {
 def _ablation(v, secilen, olcu, alinan=()) -> None:
     isim = v.featurizer[secilen["ozellik"]].names
     gruplar = dict(GRUPLAR)
-    for ad in alinan:
+    for ad in [a for a in alinan if a in EKLER]:
         gruplar[f"ek: {ad}"] = [n for n, _ in EKLER[ad](v.k)]
     satir = [["seçilen (tam)", fmt(olcu["val_acc"]), fmt(olcu["auc"]), fmt(olcu["zor_farkli"]),
               fmt(olcu["ilgisiz_ret"]), fmt(olcu["ek_min"]), fmt(olcu["degismezlik"]), fmt(olcu["tutarlilik"]), fmt(olcu["tutarlilik_ham"])]]

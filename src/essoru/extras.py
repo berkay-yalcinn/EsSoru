@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from essoru.augment import truncation_negatives
 from essoru.features import content_words, strip_politeness
 from essoru.stemmer import stem
 
@@ -161,6 +162,34 @@ def kenet_bilgi(k) -> list[str]:
             "KeNet ilişkileri kelime düzeyinde olduğu için soru anlamını tek başına belirlemiyor.", ""]
 
 
+# ---------- kapsam ve kısaltma (#10) ----------
+
+def kapsam_ozellikleri(k) -> list[tuple[str, object]]:
+    """Kısa sorunun içerik köklerinin uzun soruda kapsanma oranı ve kısa girdi işareti."""
+    sozluk = set(k.emb.w2i)
+    onbellek: dict[str, set[str]] = {}
+
+    def kokler(q):
+        if q not in onbellek:
+            onbellek[q] = {stem(w, sozluk) for w in content_words(strip_politeness(q))}
+        return onbellek[q]
+
+    def kapsam(a, b):
+        x, y = sorted((kokler(a), kokler(b)), key=len)
+        return len(x & y) / len(x) if x else 0.0
+
+    def kisa(a, b):
+        return float(min(len(kokler(a)), len(kokler(b))) <= 1 and max(len(kokler(a)), len(kokler(b))) >= 2)
+
+    def oran(a, b):
+        x, y = len(kokler(a)), len(kokler(b))
+        return min(x, y) / max(x, y) if max(x, y) else 1.0
+
+    return [("kapsam_kisa", kapsam), ("kisa_girdi", kisa), ("icerik_orani", oran)]
+
+
 # Öncelik sırasıyla ekler; her biri Kaynaklar alıp (ad, fonksiyon) listesi döndürür.
-EKLER = {"kök bulucu": kok_ozellikleri, "KeNet": kenet_ozellikleri}
+EKLER = {"kök bulucu": kok_ozellikleri, "KeNet": kenet_ozellikleri, "kapsam": kapsam_ozellikleri}
+# Artırma ekleri: ad → (artırma kodu, üretici); özellik eklerinden sonra denenir.
+ARTIRMA_EKLERI = {"kısaltma artırması": ("kisa", truncation_negatives)}
 EK_BILGI = {"kök bulucu": kok_bilgi, "KeNet": kenet_bilgi}
