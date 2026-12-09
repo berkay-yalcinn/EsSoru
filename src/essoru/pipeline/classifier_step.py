@@ -28,17 +28,18 @@ MLP_AYARLARI = [{"hidden": 16, "l2": 1e-3}, {"hidden": 16, "l2": 1e-2}, {"hidden
 class Veri:
     """Bütün adayların paylaştığı çift kümeleri."""
 
-    def __init__(self, k: Kaynaklar, ek_artirma: dict | None = None):
+    def __init__(self, k: Kaynaklar, ek_artirma: dict | None = None, seed: int = SEED):
         self.k = k
+        self.seed = seed
         fit_q = sorted({c["q1"] for c in k.fit} | {c["q2"] for c in k.fit})
         self.fit_q = fit_q
         self.fit_real = [(c["q1"], c["q2"], c["label"]) for c in k.fit]
         self.es_real = [(c["q1"], c["q2"], c["label"]) for c in k.es]
         self.artirma = {
-            "oz": self_pairs(fit_q, AUG_N, SEED),
-            "tur": type_swap_negatives(fit_q, AUG_N, SEED),
-            "ilgisiz": unrelated_negatives(fit_q, k.fit, AUG_N, SEED),
-            "olumsuz": negation_negatives(fit_q, AUG_N, SEED),
+            "oz": self_pairs(fit_q, AUG_N, seed),
+            "tur": type_swap_negatives(fit_q, AUG_N, seed),
+            "ilgisiz": unrelated_negatives(fit_q, k.fit, AUG_N, seed),
+            "olumsuz": negation_negatives(fit_q, AUG_N, seed),
         }
         if ek_artirma:
             self.artirma.update(ek_artirma)
@@ -62,7 +63,8 @@ def egitim_kumesi(v: Veri, artirma: str) -> list[tuple[str, str, int]]:
     return out
 
 
-def egit(v: Veri, ozellik: str, artirma: str, model_tanim: list[dict], sutun=None, ad="") -> Puanlayici:
+def egit(v: Veri, ozellik: str, artirma: str, model_tanim: list[dict], sutun=None, ad="",
+         seed: int | None = None) -> Puanlayici:
     """Modelleri train_fit (+artırma) ile eğitir, erken durma ve Platt'ı yalnızca gerçek ES çiftlerinde yapar."""
     f = v.featurizer[ozellik]
     tr = egitim_kumesi(v, artirma)
@@ -77,9 +79,11 @@ def egit(v: Veri, ozellik: str, artirma: str, model_tanim: list[dict], sutun=Non
     modeller, plattlar = [], []
     for t in model_tanim:
         if t["tur"] == "LR":
-            m = LogisticRegression(l2=t.get("l2", 1e-3), lr=0.01, epochs=300, patience=20, seed=SEED)
+            m = LogisticRegression(l2=t.get("l2", 1e-3), lr=0.01, epochs=300, patience=20,
+                                   seed=v.seed if seed is None else seed)
         else:
-            m = MLP(hidden=t["hidden"], l2=t["l2"], lr=0.005, epochs=300, patience=20, seed=SEED)
+            m = MLP(hidden=t["hidden"], l2=t["l2"], lr=0.005, epochs=300, patience=20,
+                    seed=v.seed if seed is None else seed)
         m.fit(X, y, Xe, ye)
         modeller.append(m)
         plattlar.append(Platt().fit(m.predict_logit(Xe), ye))

@@ -76,3 +76,6 @@ Tanı setleri geliştirme sırasında Claude (bir dil modeli) tarafından elle y
 - Her ek (kök bulucu, KeNet, kapsam/kısaltma, varlık/sayı) seçilen yapılandırmaya (model, artırma, eşik seçimi aynı) eklenerek val'de ölçülür ve `reports/ekler.md` içinde raporlanır.
 - Ana sisteme yalnızca şu durumda alınır: bütün kabul sınırlarını geçer ve seçim ölçütünde seçilen modeli geçer (zor 'farklı' reddi daha yüksek; eşitse val AUC'si 0,005'ten fazla yüksek).
 - Yalnızca rapor amaçlı tanı setlerindeki (tek fark, meydan okuma, zorlama) değişimler raporlanır, karar için kullanılmaz.
+
+### Not: tohum varyansı (2026-12-10, kural değişikliği değil)
+`reports/tohum.md`: son yapılandırmanın val AUC'si beş tohumda 0,942 ± 0,008. Değişiklik 5'teki 0,005'lik AUC eşiği bu oynamadan küçük; kök bulucu (+0,006) ve sayı/ikame (+0,006) kararları tek tohumla verildi ve gürültüden ayırt edilemez. Kural değiştirilmedi; sonuç olduğu gibi raporlandı.

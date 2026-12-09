@@ -40,7 +40,7 @@ def split_fit_es(train_ciftleri: list[dict], seed: int = 42) -> tuple[list[dict]
 class Kaynaklar:
     """Seçilmiş embedding, BPE, TF-IDF ve soru vektörü kodlayıcısı."""
 
-    def __init__(self, sv_mod: str):
+    def __init__(self, sv_mod: str, seed: int = 42):
         self.emb = SubwordEmbedding.load(ART / "embedding.npz")
         self.bpe = BPE.load(ART / "bpe.json")
         self.train_q = turkqp_questions(PROC, "train")
@@ -49,7 +49,7 @@ class Kaynaklar:
         self.sv_mod = sv_mod
         self.encoder = SentenceEncoder(self.emb, sv_mod, tfidf=self.tf_kelime).fit(self.train_q)
         self.train = pairs(PROC, "train")
-        self.fit, self.es = split_fit_es(self.train)
+        self.fit, self.es = split_fit_es(self.train, seed=seed)
 
     def featurizer(self, tur_egilim: dict, vektor: bool) -> PairFeaturizer:
         return PairFeaturizer(self.emb, self.encoder, self.tf_kelime, self.tf_bpe, tur_egilim, vektor=vektor)
