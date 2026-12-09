@@ -77,3 +77,10 @@ def test_morfem_seti_tutarli():
         for satir in csv.DictReader(f, delimiter="\t"):
             assert satir["bolme"].replace("|", "") == satir["kelime"]
             assert satir["tur"]
+
+
+def test_nadir_karakter_esigi():
+    kelimeler = {"burs": 50, "yurt": 40, "漢字": 1}
+    b = BPE().train(kelimeler, vocab_size=30, min_char_freq=5)
+    assert "漢" not in b.vocab
+    assert b.vocab["<unk>"] in b.encode_ids("漢字")
