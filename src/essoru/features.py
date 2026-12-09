@@ -143,7 +143,7 @@ class PairFeaturizer:
         """Ortak olmayan içerik kelimelerinin diğer sorudaki en yakın içerik kelimesine kosinüsü."""
         out = []
         for x, y in ((a, b), (b, a)):
-            for k in x["icerik"] - y["icerik"]:
+            for k in sorted(x["icerik"] - y["icerik"]):
                 if k not in x["kv"] or not y["kv"]:
                     out.append(0.0)
                     continue

@@ -1,10 +1,12 @@
-"""Train sorularından veri artırma: soru = kendisi, tür değiştirme ve ilgisiz negatifler."""
+"""Train sorularından veri artırma: soru = kendisi, tür değiştirme, olumsuzlama ve ilgisiz negatifler."""
 
+import os
 import random
+import re
 
-from essoru.features import content_words
+from essoru.features import content_words, has_negation
 from essoru.qtype import KANONIK, question_type, swap_type
-from essoru.text import normalize
+from essoru.text import normalize, turkish_lower
 
 
 def self_pairs(sorular: list[str], n: int, seed: int) -> list[tuple[str, str, int]]:
@@ -25,6 +27,100 @@ def type_swap_negatives(sorular: list[str], n: int, seed: int) -> list[tuple[str
             continue
         hedef = r.choice(sorted(k for k in KANONIK if k != t))
         y = swap_type(q, hedef)
+        if y and normalize(y) != normalize(q):
+            out.append((q, y, 0))
+    r.shuffle(out)
+    return out[:n]
+
+
+_SORU_EKI = re.compile(r"^m[ıiuü](y[ıiuü]m|s[ıiuü]n|y[ıiuü]z|s[ıiuü]n[ıiuü]z|d[ıiuü]r|yd[ıiuü]|ym[ıiuü]ş)?$")
+# Kökü ünsüzle bittiği kesin olan biçimler: ünlüden sonra -l/-n (edilgen, dönüşlü) ve birkaç sık fiil.
+_YOR = re.compile(r"^(.*[aeıioöuü][ln]|gerek)([ıiuü])yor(.*)$")
+_GENIS = re.compile(r"^(.*[aeıioöuü][ln]|gerek)[ıiuü]r$")
+_YETERLIK = re.compile(r"^(.+)([ae])bil[ıi]r$")
+_YETERLIK_YOR = re.compile(r"^(.+)([ae])bil[ıi]yor(.*)$")
+_SOZLUK = {"istiyor": "istemiyor", "bekliyor": "beklemiyor", "arıyor": "aramıyor", "işliyor": "işlemiyor",
+           "etkiliyor": "etkilemiyor"}
+_ISIM_ISTISNA = {"nasıl", "gelir"}
+_KALIN = set("aıou")
+
+
+def _ek(kok: str) -> str:
+    """Kökün son ünlüsüne göre olumsuz geniş zaman eki."""
+    for h in reversed(kok):
+        if h in "aeıioöuü":
+            return "maz" if h in _KALIN else "mez"
+    return "mez"
+
+
+def _olumsuzla_kelime(k: str) -> str | None:
+    """Tek bir yüklemi kurala göre olumsuz yapar; kural yoksa None."""
+    lk = turkish_lower(k)
+    if has_negation(lk):
+        return None
+    if lk == "var":
+        return "yok"
+    for a, b in _SOZLUK.items():
+        if lk.startswith(a):
+            c = len(os.path.commonprefix([a, b]))
+            return k[:c] + b[c:] + k[len(a):]
+    m = _YETERLIK_YOR.match(lk)
+    if m and len(m.group(1)) >= 2:
+        n = len(m.group(1)) + 1
+        dar = "ı" if m.group(2) == "a" else "i"
+        return k[:n] + "m" + dar + "yor" + k[n + 7:]
+    m = _YETERLIK.match(lk)
+    if m and len(m.group(1)) >= 2:
+        n = len(m.group(1))
+        return k[:n + 1] + _ek(m.group(1))
+    m = _YOR.match(lk)
+    if m and len(m.group(1)) >= 2:
+        n = len(m.group(1))
+        return k[:n] + "m" + k[n:]
+    m = _GENIS.match(lk)
+    if m and lk not in _ISIM_ISTISNA and len(m.group(1)) >= 2:
+        kok = m.group(1)
+        return k[:len(kok)] + _ek(kok)
+    return None
+
+
+def negate_question(q: str) -> str | None:
+    """Soru ekinden önceki (yoksa son) yüklemi olumsuzlar; uygulanamazsa None."""
+    kel = list(re.finditer(r"\w+", q))
+    if not kel:
+        return None
+    hedef, ek = len(kel) - 1, None
+    for i in range(len(kel) - 1, 0, -1):
+        if _SORU_EKI.match(turkish_lower(kel[i].group())):
+            hedef, ek = i - 1, kel[i]
+            break
+    m = kel[hedef]
+    yeni = _olumsuzla_kelime(m.group())
+    if yeni is None:
+        return None
+    out = q[:m.start()] + yeni + q[m.end():(ek.start() if ek else len(q))]
+    if ek:
+        out += _uyumla(ek.group(), yeni) + q[ek.end():]
+    return out
+
+
+_DAR = {"a": "ı", "ı": "ı", "e": "i", "i": "i", "o": "u", "u": "u", "ö": "ü", "ü": "ü"}
+
+
+def _uyumla(ek: str, onceki: str) -> str:
+    """Soru ekinin dar ünlülerini önceki kelimenin son ünlüsüne uydurur."""
+    son = next((h for h in reversed(turkish_lower(onceki)) if h in _DAR), None)
+    if son is None:
+        return ek
+    return "".join(_DAR[son] if h in "ıiuü" else h for h in ek)
+
+
+def negation_negatives(sorular: list[str], n: int, seed: int) -> list[tuple[str, str, int]]:
+    """Yüklemi olumsuzlanmış soruyla zor negatif üretir ('yapılır mı' → 'yapılmaz mı')."""
+    r = random.Random(seed)
+    out = []
+    for q in sorted(set(sorular)):
+        y = negate_question(q)
         if y and normalize(y) != normalize(q):
             out.append((q, y, 0))
     r.shuffle(out)
