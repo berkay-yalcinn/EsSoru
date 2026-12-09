@@ -51,4 +51,13 @@ Hiçbir aday bütün sınırları geçmezse: en çok sınırı geçenler arasın
 Tanı setleri geliştirme sırasında Claude (bir dil modeli) tarafından elle yazıldı; eğitimde hiç kullanılmaz. Ekip tarafından gözden geçirilmeleri gerekir.
 
 ## Değişiklik kaydı
-(henüz yok)
+
+### 1. Embedding seçim ölçütü ve ızgarası (2026-12-10, ilk ızgara sonuçları görüldükten sonra)
+- **Ne değişti:** Embedding seçimi "val ROC-AUC (ortalama soru vektörü)" yerine "val kontrollü ROC-AUC (aynı soru vektörü, örtüşme dilimleri içinde)" ile yapılır. 0,005 eşitlik payı ve "kısa süre" kuralı aynı kaldı.
+- **Neden:** İlk ızgaradan sonra yapılan tanı deneyinde hiç öğrenmemiş (kayıp başlangıç değerinde kalan) rastgele harf n-gramı vektörleri val AUC 0,863 aldı; eğitilmiş en iyi yapılandırma 0,838'de kaldı. Düz AUC kelime/harf örtüşmesini ödüllendiriyor; bu sinyal zaten TF-IDF özelliklerinden geliyor. Embedding'in sisteme katkısı örtüşme dışındaki anlamsal sinyal olduğu için örtüşmeye göre kontrollü AUC seçildi.
+- **Hata düzeltmesi:** İlk ızgarada mini-batch içinde aynı satıra gelen gradyanlar toplanıyordu. Sık n-gram ve sık negatif kelime satırları şişti; rastgele iki kelimenin ortalama kosinüsü 0,9999 oldu ve bütün komşu kosinüsleri 1,00 çıktı. Artık bir satır toplu içinde k kez geçerse gradyanı k'ya bölünür (`tekrar="ortalama"`).
+- **Izgara:** Öğrenme oranı ekseni (0,25 / 1,0) eklendi; alan tekrarı ekseni çıkarıldı (ilk ızgarada 8 yapılandırmanın hepsinde düşüş verdi ve süreyi ~%60 artırıyordu). TaPaCo ve Leipzig kolları süre bütçesi için seed'li alt örneklemle (50 bin / 15 bin cümle) taban ayarla aşama 1'e paralel çalışır. Eğitilmemiş vektörler (0 dönem) yalnızca kıyas satırı olarak raporlanır, seçime girmez.
+
+### 2. Embedding eşitlik bozucu ve korpus kolları (2026-12-10, ikinci ızgara sonuçları görüldükten sonra)
+- **Ne değişti:** 0,005 içindeki eşitlikte "eğitim süresi kısa olan" yerine "hesap maliyeti (token × dönem) düşük olan" seçilir. Korpus kolları (soru+tapaco, soru+leipzig) seçime dahil edildi. Aşama 2 (boyut 50/200, 15 dönem) kaldırıldı.
+- **Neden:** Paralel süreç çekişmesi yüzünden duvar saati güvenilmez çıktı: 15 dönemlik model 8 dönemlikten kısa ölçüldü (77 sn / 96 sn). Korpus kollarının seçime alınmaması bir tasarım hatasıydı; görev metni ek ham metnin ölçülerek seçilmesini istiyor. Aşama 2'nin hiçbir satırı aşama 1'in en iyisini 0,005'ten fazla geçmedi ve Leipzig seçilirse aşama 2 süre bütçesini (15 dakika) aşıyordu.
