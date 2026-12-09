@@ -1,0 +1,31 @@
+q1	q2	label	tur
+Kütüphane ne zaman açılacak?	Kütüphane ne zaman kapanacak?	0	fiil_degisimi
+Burs miktarı artırılacak mı?	Burs miktarı azaltılacak mı?	0	fiil_degisimi
+Ders kaydı ne zaman başlıyor?	Ders kaydı ne zaman bitiyor?	0	fiil_degisimi
+Yurt başvurusu nasıl yapılır?	Yurt başvurusu nasıl iptal edilir?	0	fiil_degisimi
+Kulübe nasıl girerim?	Kulüpten nasıl çıkarım?	0	fiil_degisimi
+Burs ne zaman yatırılır?	Burs ne zaman kesilir?	0	fiil_degisimi
+Sınav notuna nasıl itiraz ederim?	Sınav notunu nasıl görürüm?	0	fiil_degisimi
+Kartımı nasıl yüklerim?	Kartımı nasıl iptal ederim?	0	fiil_degisimi
+Burs ne zaman verilecek?	Yurt ne zaman verilecek?	0	varlik_degisimi
+Kütüphane kaçta açılıyor?	Yemekhane kaçta açılıyor?	0	varlik_degisimi
+Erasmus başvurusu nereye yapılır?	Staj başvurusu nereye yapılır?	0	varlik_degisimi
+Final sınavları ne zaman?	Vize sınavları ne zaman?	0	varlik_degisimi
+Hukuk fakültesi nerede?	Mimarlık fakültesi nerede?	0	varlik_degisimi
+Yurt ücreti ne kadar?	Yemek ücreti ne kadar?	0	varlik_degisimi
+Burs ne zaman verilecek?	Burs nerede verilecek?	0	soru_kelimesi
+Burslar kimlere verilir?	Burslar ne zaman verilir?	0	soru_kelimesi
+Kayıt nerede yapılır?	Kayıt nasıl yapılır?	0	soru_kelimesi
+Sınav ne zaman yapılacak?	Sınav nerede yapılacak?	0	soru_kelimesi
+Danışmanım kim?	Danışmanım nerede?	0	soru_kelimesi
+Kaç kredi alabilirim?	Hangi dersleri alabilirim?	0	soru_kelimesi
+Okul ücreti ne kadar?	Okul fiyatı ne kadar?	1	es_anlamli_kelime
+Burs başvurusu nereye yapılır?	Burs müracaatı nereye yapılır?	1	es_anlamli_kelime
+Kampüse nasıl ulaşırım?	Yerleşkeye nasıl ulaşırım?	1	es_anlamli_kelime
+Belgelerimi nereye teslim ederim?	Evraklarımı nereye teslim ederim?	1	es_anlamli_kelime
+Öğrenci kartı nasıl alınır?	Öğrenci kimliği nasıl alınır?	1	es_anlamli_kelime
+Şifremi unuttum ne yapmalıyım?	Parolamı unuttum ne yapmalıyım?	1	es_anlamli_kelime
+2. sınıf öğrencileri staj yapabilir mi?	3. sınıf öğrencileri staj yapabilir mi?	0	sayi
+1. dönem notları ne zaman açıklanır?	2. dönem notları ne zaman açıklanır?	0	sayi
+Birinci sınıflar yurtta kalabilir mi?	Dördüncü sınıflar yurtta kalabilir mi?	0	sayi
+Burs 4 yıl mı geçerli?	Burs 5 yıl mı geçerli?	0	sayi

@@ -1,0 +1,41 @@
+q1	q2	label	tur
+Bursum ne zaman yatırılır?	Burslar ne zaman yatırılır?	1	cogul_iyelik
+Kitabımı kütüphaneye nasıl iade ederim?	Kitaplarımı kütüphaneye nasıl iade ederim?	1	cogul_iyelik
+Notum sisteme ne zaman girilir?	Notlarım sisteme ne zaman girilir?	1	cogul_iyelik
+Dersimi nasıl bırakabilirim?	Derslerimi nasıl bırakabilirim?	1	cogul_iyelik
+Sınav sonucum nereden öğrenilir?	Sınav sonuçlarım nereden öğrenilir?	1	cogul_iyelik
+Belgemi nereye teslim etmeliyim?	Belgelerimi nereye teslim etmeliyim?	1	cogul_iyelik
+Danışmanım kim?	Danışmanlarım kim?	1	cogul_iyelik
+Kulüp etkinliği nerede duyurulur?	Kulüp etkinlikleri nerede duyurulur?	1	cogul_iyelik
+Burs başvurusu ne zaman başlar?	Burs başvuruları ne zaman başlar?	1	cogul_iyelik
+Yurt ücreti ne kadar?	Yurt ücretleri ne kadar?	1	cogul_iyelik
+Burs için nereye başvurabilirim?	Burs için nereye başvurabiliriz?	1	kisi
+Yurtta kalabilir miyim?	Yurtta kalabilir miyiz?	1	kisi
+Ders kaydımı nasıl yaparım?	Ders kaydımı nasıl yaparız?	1	kisi
+Hazırlıktan muaf olabilir miyim?	Hazırlıktan muaf olabilir miyiz?	1	kisi
+Kütüphaneden kitap alabilir miyim?	Kütüphaneden kitap alabilir miyiz?	1	kisi
+Staj başvurusunu nereye yapmalıyım?	Staj başvurusunu nereye yapmalıyız?	1	kisi
+Transkriptimi nasıl alırım?	Transkriptimi nasıl alırız?	1	kisi
+Erasmusa başvurabilir miyim?	Erasmusa başvurabilir miyiz?	1	kisi
+Ücreti taksitle ödeyebilir miyim?	Ücreti taksitle ödeyebilir miyiz?	1	kisi
+Kulübe nasıl üye olurum?	Kulübe nasıl üye oluruz?	1	kisi
+Burs başvurusu nerede yapılır?	Burs başvurusu nereden yapılır?	1	durum
+Kayıt işlemleri nerede yapılır?	Kayıt işlemleri nereden yapılır?	1	durum
+Ders programına nereden ulaşırım?	Ders programına nerede ulaşırım?	1	durum
+Kampüste kafe var mı?	Kampüsün kafesi var mı?	1	durum
+Kütüphanede çalışma odası var mı?	Kütüphanenin çalışma odası var mı?	1	durum
+Yurtta internet var mı?	Yurdun interneti var mı?	1	durum
+Fakültede kantin var mı?	Fakültenin kantini var mı?	1	durum
+Kampüste otopark var mı?	Kampüsün otoparkı var mı?	1	durum
+Okulda spor salonu var mı?	Okulun spor salonu var mı?	1	durum
+Hazırlıkta devam zorunluluğu var mı?	Hazırlığın devam zorunluluğu var mı?	1	durum
+Burs başvurusu ne zaman yapılır?	Burs başvurusu ne zaman yapılmaz?	0	olumsuzluk
+Yurtta yemek veriliyor mu?	Yurtta yemek verilmiyor mu?	0	olumsuzluk
+Bu ders kredili sayılır mı?	Bu ders kredili sayılmaz mı?	0	olumsuzluk
+Kütüphane hafta sonu açılıyor mu?	Kütüphane hafta sonu açılmıyor mu?	0	olumsuzluk
+Ücret iade edilir mi?	Ücret iade edilmez mi?	0	olumsuzluk
+Hazırlık sınıfı zorunlu mudur?	Hazırlık sınıfı zorunlu değil midir?	0	olumsuzluk
+Devamsızlık sınırı uygulanır mı?	Devamsızlık sınırı uygulanmaz mı?	0	olumsuzluk
+Burslu öğrenciler harç öder mi?	Burslu öğrenciler harç ödemez mi?	0	olumsuzluk
+Sınavlar çevrimiçi yapılır mı?	Sınavlar çevrimiçi yapılmaz mı?	0	olumsuzluk
+Yaz okulunda burs geçerli olur mu?	Yaz okulunda burs geçerli olmaz mı?	0	olumsuzluk

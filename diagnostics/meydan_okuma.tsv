@@ -1,0 +1,25 @@
+q1	q2	label	tur
+Burs almak için nereye başvurmam gerekiyor?	Burs müracaatını hangi birime yapıyoruz?	1	az_ortusen_es
+Okul harcını taksitle ödeyebilir miyim?	Öğrenim ücretini bölerek yatırma imkanı var mı?	1	az_ortusen_es
+Kampüste kalacak yer var mı?	Üniversitenin yurdu bulunuyor mu?	1	az_ortusen_es
+Derse geç kalırsam ne olur?	Derse gecikmenin yaptırımı nedir?	1	az_ortusen_es
+Sınav sonuçları ne zaman açıklanır?	Notlar hangi tarihte ilan edilir?	1	az_ortusen_es
+Kütüphane hafta sonu açık mı?	Cumartesi ve pazar günleri kütüphaneyi kullanabilir miyim?	1	az_ortusen_es
+Yabancı dil sınavından muaf olabilir miyim?	İngilizce yeterlik sınavına girmek zorunda mıyım?	1	az_ortusen_es
+Mezuniyet töreni ne zaman?	Diploma töreni hangi gün yapılacak?	1	az_ortusen_es
+Burs ne zaman verilecek?	Burs kimlere verilecek?	0	cok_ortusen_farkli
+Yurt başvurusu nasıl yapılır?	Yurt başvurusu ne zaman yapılır?	0	cok_ortusen_farkli
+Ders kaydı nereden yapılır?	Ders kaydı ne zaman yapılır?	0	cok_ortusen_farkli
+Erasmus bursu ne kadar?	Erasmus bursu kimlere verilir?	0	cok_ortusen_farkli
+Kütüphaneden kaç kitap alabilirim?	Kütüphaneden hangi kitapları alabilirim?	0	cok_ortusen_farkli
+Sınav programı nerede ilan edilir?	Sınav programı ne zaman ilan edilir?	0	cok_ortusen_farkli
+Staj zorunlu mu?	Staj ücretli mi?	0	cok_ortusen_farkli
+Yurtta sigara içilebilir mi?	Yurtta yemek yenebilir mi?	0	cok_ortusen_farkli
+Burs başvurusu yapılır mı?	Burs başvurusu yapılmaz mı?	0	olumsuzluk
+Ders tekrarı zorunlu mu?	Ders tekrarı zorunlu değil mi?	0	olumsuzluk
+Kayıt dondurulabilir mi?	Kayıt dondurulamaz mı?	0	olumsuzluk
+Hazırlık okumadan bölüme geçebilir miyim?	Hazırlık okuyarak bölüme geçebilir miyim?	0	olumsuzluk
+burs	Burs başvurusu nereye yapılır?	0	kisaltma
+yurt	Yurt ücretleri ne kadar?	0	kisaltma
+kütüphane	Kütüphane kaçta kapanıyor?	0	kisaltma
+erasmus başvurusu	Erasmus başvurusu için not ortalaması kaç olmalı?	0	kisaltma

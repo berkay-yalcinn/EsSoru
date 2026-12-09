@@ -1,0 +1,35 @@
+q1	q2	label	tur
+Burs ne zaman verilecek?	Kütüphane kaçta kapanır?	0	ayni_tur_ilgisiz
+Yurt nerede?	Danışmanımın ofisi nerede?	0	ayni_tur_ilgisiz
+Kayıt nasıl yapılır?	Kulübe nasıl üye olunur?	0	ayni_tur_ilgisiz
+Okul ücreti ne kadar?	Kaç kredi almam gerekiyor?	0	ayni_tur_ilgisiz
+Erasmus nedir?	Çift anadal programı nedir?	0	ayni_tur_ilgisiz
+Yurtta internet var mı?	Hazırlık sınıfı zorunlu mu?	0	ayni_tur_ilgisiz
+Burslar kimlere verilir?	Rektör kimdir?	0	ayni_tur_ilgisiz
+Sınavlar ne zaman başlıyor?	Mezuniyet töreni ne zaman?	0	ayni_tur_ilgisiz
+Hangi burslardan yararlanabilirim?	Hangi kulüpler var?	0	ayni_tur_ilgisiz
+Kütüphane nerede?	Ders programını nereden görürüm?	0	ayni_tur_ilgisiz
+Burs ne zaman verilecek?	Yurt ne zaman verilecek?	0	varlik_degisimi
+Kütüphane kaçta açılıyor?	Yemekhane kaçta açılıyor?	0	varlik_degisimi
+Hukuk fakültesine nasıl giderim?	Mühendislik fakültesine nasıl giderim?	0	varlik_degisimi
+Erasmus başvurusu nereye yapılır?	Staj başvurusu nereye yapılır?	0	varlik_degisimi
+Yurt ücreti ne kadar?	Kulüp ücreti ne kadar?	0	varlik_degisimi
+Final sınavı nerede yapılacak?	Bütünleme sınavı nerede yapılacak?	0	varlik_degisimi
+Psikoloji bölümünün kontenjanı kaç?	Hukuk bölümünün kontenjanı kaç?	0	varlik_degisimi
+Kütüphane kartı nasıl alınır?	Yemekhane kartı nasıl alınır?	0	varlik_degisimi
+Burs başvurusu nereye yapılır?	Burs için hangi birime başvurmalıyım?	1	es_anlamli
+Okul ücreti ne kadar?	Öğrenim ücreti kaç lira?	1	es_anlamli
+Kampüse nasıl ulaşabilirim?	Yerleşkeye ulaşım nasıl sağlanır?	1	es_anlamli
+Kütüphane kaçta kapanıyor?	Kütüphanenin kapanış saati nedir?	1	es_anlamli
+Yurtta kalmak için ne yapmalıyım?	Yurda yerleşmek için nasıl başvuru yapılır?	1	es_anlamli
+Ders kaydı ne zaman başlıyor?	Kayıt yenileme hangi tarihte başlar?	1	es_anlamli
+Danışmanım kim?	Akademik danışmanımı nasıl öğrenirim?	1	es_anlamli
+Mezuniyet için kaç kredi gerekiyor?	Mezun olmak için gereken kredi sayısı nedir?	1	es_anlamli
+burs	Burs başvurusu nereye yapılır?	0	kisaltma
+burs	Burs ne zaman yatar?	0	kisaltma
+yurt	Yurt başvurusu nasıl yapılır?	0	kisaltma
+kütüphane	Kütüphane kaçta açılıyor?	0	kisaltma
+sınav	Sınav sonuçları ne zaman açıklanır?	0	kisaltma
+erasmus	Erasmus bursu ne kadar?	0	kisaltma
+staj	Staj zorunlu mu?	0	kisaltma
+ücret	Okul ücreti ne kadar?	0	kisaltma
