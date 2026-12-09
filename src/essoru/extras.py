@@ -243,9 +243,59 @@ def sayi_ikame_ozellikleri(k) -> list[tuple[str, object]]:
     return [("sayi_deger_uyusmaz", sayi), ("tek_ikame", tek), ("ikame_kos", kos)]
 
 
+# ---------- TQP kalıp eşdeğerliği (#13) ----------
+
+def _ayrisan(a: str, b: str) -> tuple[list[str], list[str]]:
+    from essoru.text import words
+
+    x, y = words(a), words(b)
+    return [w for w in x if w not in y], [w for w in y if w not in x]
+
+
+def tqp_kaliplari(ciftler, en_az: int = 3, en_uzun: int = 2) -> set[tuple[tuple, tuple]]:
+    """Eş anlamlı çiftlerde birlikte değişen 1–2 kelimelik ifadelerden en az 'en_az' kez görülenler (iki yönlü)."""
+    from collections import Counter
+
+    say: Counter = Counter()
+    for a, b in ciftler:
+        x, y = _ayrisan(a, b)
+        if 1 <= len(x) <= en_uzun and 1 <= len(y) <= en_uzun:
+            say[tuple(sorted((tuple(x), tuple(y))))] += 1
+    out = set()
+    for (p, q), n in say.items():
+        if n >= en_az:
+            out |= {(p, q), (q, p)}
+    return out
+
+
+def kalip_kapsama(a: str, b: str, sozluk) -> float:
+    """İki sorunun ayrışan kelimelerinden, sözlükteki bir eşdeğerlikle açıklananların oranı."""
+    x, y = _ayrisan(a, b)
+    if not x and not y:
+        return 1.0
+    kx, ky = set(), set()
+    for p, q in sozluk:
+        if set(p) <= set(x) and set(q) <= set(y):
+            kx |= set(p)
+            ky |= set(q)
+    return (sum(w in kx for w in x) + sum(w in ky for w in y)) / (len(x) + len(y))
+
+
+def tqp_ozellikleri(k) -> list[tuple[str, object]]:
+    """TQP'den (val/test ile çakışanlar atılmış) çıkarılan eşdeğerliklerle ayrışan kelimelerin açıklanma oranı."""
+    import csv
+
+    from essoru.paths import PROC
+
+    with open(PROC / "tqp_pairs.tsv", encoding="utf-8") as f:
+        ciftler = [(r["n1"], r["n2"]) for r in csv.DictReader(f, delimiter="	")]
+    sozluk = tqp_kaliplari(ciftler)
+    return [("tqp_kalip_kapsama", lambda a, b: kalip_kapsama(a, b, sozluk))]
+
+
 # Öncelik sırasıyla ekler; her biri Kaynaklar alıp (ad, fonksiyon) listesi döndürür.
 EKLER = {"kök bulucu": kok_ozellikleri, "KeNet": kenet_ozellikleri, "kapsam": kapsam_ozellikleri,
-         "sayı ve ikame": sayi_ikame_ozellikleri}
+         "sayı ve ikame": sayi_ikame_ozellikleri, "TQP kalıp eşdeğerliği": tqp_ozellikleri}
 # Artırma ekleri: ad → (artırma kodu, üretici); özellik eklerinden sonra denenir.
 ARTIRMA_EKLERI = {"kısaltma artırması": ("kisa", truncation_negatives),
                   "sayı değiştirme artırması": ("sayi", number_change_negatives),
