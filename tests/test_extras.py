@@ -40,3 +40,27 @@ def test_kenet_ozellikleri(tmp_path, monkeypatch):
     assert f["zit_anlam"]("Yurt ücret ne?", "Yurt harç ne?") == 0.0
     assert f["es_anlam_kapsama"]("Yurt ücret ne kadar?", "Yurt harç ne kadar?") == 1.0
     assert f["es_anlam_kapsama"]("Yurt ucuz mu?", "Yurt ucuz mu?") == 1.0
+
+
+def test_kapsam_ozellikleri():
+    from essoru.extras import kapsam_ozellikleri
+
+    class E:
+        w2i = {"burs": 0, "başvuru": 1, "yurt": 2}
+
+    class K:
+        emb = E()
+
+    f = dict(kapsam_ozellikleri(K()))
+    assert f["kapsam_kisa"]("burs", "Burs başvurusu nereye yapılır?") == 1.0
+    assert f["kapsam_kisa"]("yurt", "Burs başvurusu nereye yapılır?") == 0.0
+    assert f["kisa_girdi"]("burs", "Burs başvurusu nereye yapılır?") == 1.0
+    assert f["kisa_girdi"]("Burs başvurusu nereye yapılır?", "Yurt başvurusu nereye yapılır?") == 0.0
+
+
+def test_kisaltma_artirmasi():
+    from essoru.augment import truncation_negatives
+    sorular = ["Burs başvurusu nereye yapılır?", "Yurt ücreti ne kadar?", "Ne?"]
+    out = truncation_negatives(sorular, 10, seed=1)
+    assert out and all(y == 0 and len(a.split()) <= 2 and a.lower() in b.lower() for a, b, y in out)
+    assert truncation_negatives(sorular, 10, seed=1) == out
