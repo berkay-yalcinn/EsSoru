@@ -70,6 +70,9 @@ def check_file(yol: Path, kok: Path) -> list[str]:
     goreli = yol.resolve().relative_to(kok.resolve()).as_posix()
     agac = ast.parse(yol.read_text(encoding="utf-8"), filename=str(yol))
     yerel = {p.stem for p in yol.parent.glob("*.py")} | {PAKET, "tools", "tests", "scripts"}
+    if goreli.startswith("tests/"):
+        # Testler betikleri modül olarak içe aktarabilir; betikler ayrıca denetlenir.
+        yerel |= {p.stem for p in (kok / "scripts").glob("*.py")}
     std = set(sys.stdlib_module_names)
     muaf = _muaf_mi(goreli)
     izin = std | {"numpy", "__future__"} | yerel | _izinli_ekler(goreli)

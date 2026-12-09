@@ -155,9 +155,9 @@ def _rapor(r1, r2, en1, secilen) -> None:
          "Alt parçalı skip-gram + negatif örnekleme (`src/essoru/embedding.py`), NumPy ile elle gradyan, float32. "
          "Kelime vektörü: kelime kimliği + harf 3–5 n-gramları (100 bin FNV-1a kovası) + isteğe bağlı BPE "
          "parçalarının ortalaması. Mini-batch (512 çift); bir satır toplu içinde k kez geçerse gradyanı k'ya bölünür.", "",
-         "Seçim ölçütü: val'de soru vektörü (ortalama) kosinüsünün **örtüşmeye göre kontrollü** ROC-AUC'si; 0,005 "
-         "içinde kalanlarda eğitim süresi kısa olan. Ölçüt sonuçlar görüldükten sonra düz AUC'den değiştirildi; "
-         "gerekçe `docs/secim_kurali.md` değişiklik kaydı 1'de.", "",
+         "Seçim ölçütü: val'de soru vektörü (ortalama) kosinüsünün **örtüşmeye göre kontrollü** ROC-AUC'si. "
+         "Ölçüt sonuçlar görüldükten sonra düz AUC'den değiştirildi; gerekçe `docs/secim_kurali.md` "
+         "değişiklik kaydı 1'de.", "",
          "Taban: boyut 100, pencere 4, 10 negatif, 8 dönem, lr 1,0, alt örnekleme 1e-4, harf n-gramı, soru korpusu "
          "(TurkQP train soruları + TQP).", "",
          "Eşitlikte (0,005 içinde) hesap maliyeti (token × dönem) düşük olan seçilir; korpus kolları da seçime girer "
