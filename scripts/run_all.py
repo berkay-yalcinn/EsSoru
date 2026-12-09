@@ -55,6 +55,11 @@ def _hiz():
     speed_step.run()
 
 
+def _aktif():
+    from essoru.pipeline import active_step
+    active_step.run()
+
+
 TEST_BAYRAGI = False
 
 
@@ -74,6 +79,7 @@ ADIMLAR = [
     ("soru_vektoru", "Soru vektörü seçenekleri ve TF-IDF kıyasları", _soru_vektoru),
     ("siniflandirici", "Aday ızgarası, sınırlar, seçim, ek geliştirmeler, değerlendirme ve ablation", _siniflandirici),
     ("hiz", "Çıkarım hızı ve adım süreleri raporu", _hiz),
+    ("aktif", "Aktif öğrenme aday listesi (etiketleme ekipte)", _aktif),
     ("test", "Test kümesinde tek seferlik son değerlendirme (rapor varsa çalışmaz)", _test),
 ]
 
