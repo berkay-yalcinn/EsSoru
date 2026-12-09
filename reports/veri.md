@@ -75,3 +75,7 @@ TQP etiketli eğitim verisi olarak kullanılmaz; ham metin ve eş anlamlı ifade
 | TaPaCo tr | 142.229 | 142.229 | – |
 
 TaPaCo tr: 56.338 eş anlamlı grup, 19.411 soru cümlesi. TQP, TaPaCo'nun soru işaretiyle biten gruplarından türetilmiştir.
+
+## KeNet
+
+Tek kelimelik 48.715 lemma, 54.180 synset, 943 zıt anlamlı synset çifti. Yalnızca yerelde, eş/zıt anlam özellikleri için kullanılır (GPL-3.0, dağıtılmaz).
