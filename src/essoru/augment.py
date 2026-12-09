@@ -143,6 +143,62 @@ def truncation_negatives(sorular: list[str], n: int, seed: int) -> list[tuple[st
     return out[:n]
 
 
+def _buyuk(h: str) -> str:
+    """Türkçe büyük harf (i → İ, ı → I)."""
+    return {"i": "İ", "ı": "I"}.get(h, h.upper())
+
+
+_SIRA = ["birinci", "ikinci", "üçüncü", "dördüncü", "beşinci", "altıncı", "yedinci", "sekizinci"]
+
+
+def number_change_negatives(sorular: list[str], n: int, seed: int) -> list[tuple[str, str, int]]:
+    """Sorudaki ilk sayıyı ya da sıra sayısını başka bir değerle değiştirerek zor negatif üretir."""
+    r = random.Random(seed)
+    out = []
+    for q in sorted(set(sorular)):
+        m = re.search(r"\d+", q)
+        if m:
+            eski = int(m.group())
+            yeni = r.choice([x for x in range(1, 10) if x != eski])
+            out.append((q, q[:m.start()] + str(yeni) + q[m.end():], 0))
+            continue
+        for k in re.finditer(r"\w+", q):
+            low = turkish_lower(k.group())
+            sira = next((s for s in _SIRA if low.startswith(s)), None)
+            if sira:
+                yeni = r.choice([s for s in _SIRA if s != sira])
+                kelime = yeni + low[len(sira):]
+                kelime = _buyuk(kelime[0]) + kelime[1:] if k.group()[0].isupper() else kelime
+                out.append((q, q[:k.start()] + kelime + q[k.end():], 0))
+                break
+    r.shuffle(out)
+    return out[:n]
+
+
+def substitution_negatives(sorular: list[str], n: int, seed: int) -> list[tuple[str, str, int]]:
+    """İlk içerik kelimesini başka bir sorunun ilk içerik kelimesiyle değiştirerek zor negatif üretir."""
+    r = random.Random(seed)
+    ilk = {}
+    for q in sorted(set(sorular)):
+        ic = content_words(q)
+        for k in re.finditer(r"\w+", q):
+            if turkish_lower(k.group()) in ic:
+                ilk[q] = k
+                break
+    havuz = sorted({turkish_lower(k.group()) for k in ilk.values()})
+    out = []
+    for q, k in ilk.items():
+        ic = content_words(q)
+        secenek = [w for w in havuz if w not in ic and w[:4] != turkish_lower(k.group())[:4]]
+        if not secenek:
+            continue
+        w = r.choice(secenek)
+        w = _buyuk(w[0]) + w[1:] if k.group()[0].isupper() else w
+        out.append((q, q[:k.start()] + w + q[k.end():], 0))
+    r.shuffle(out)
+    return out[:n]
+
+
 def _bilesenler(ciftler) -> dict[str, str]:
     """'Aynı' bağlantılarıyla bağlı soruların bileşen kökleri."""
     ebeveyn: dict[str, str] = {}

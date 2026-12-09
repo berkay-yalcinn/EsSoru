@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from essoru.augment import truncation_negatives
+from essoru.augment import number_change_negatives, substitution_negatives, truncation_negatives
 from essoru.features import content_words, strip_politeness
 from essoru.stemmer import stem
 
@@ -188,8 +188,66 @@ def kapsam_ozellikleri(k) -> list[tuple[str, object]]:
     return [("kapsam_kisa", kapsam), ("kisa_girdi", kisa), ("icerik_orani", oran)]
 
 
+# ---------- sayı ve tek kelime ikamesi (#11) ----------
+
+_SAYI_SOZ = {"iki": 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, "yedi": 7, "sekiz": 8, "dokuz": 9, "on": 10}
+_SIRA_SOZ = {"birinci": 1, "ikinci": 2, "üçüncü": 3, "dördüncü": 4, "beşinci": 5, "altıncı": 6,
+             "yedinci": 7, "sekizinci": 8, "dokuzuncu": 9, "onuncu": 10}
+
+
+def sayi_degerleri(q: str) -> set[int]:
+    """Rakamla, yazıyla ya da sıra sayısıyla geçen değerler; 'bir' belirsiz olduğu için sayılmaz."""
+    import re
+
+    from essoru.text import turkish_lower
+
+    low = turkish_lower(q)
+    out = {int(x) for x in re.findall(r"\d+", low)}
+    for k in re.findall(r"\w+", low):
+        if k in _SAYI_SOZ:
+            out.add(_SAYI_SOZ[k])
+        sira = next((s for s in _SIRA_SOZ if k.startswith(s)), None)
+        if sira:
+            out.add(_SIRA_SOZ[sira])
+    return out
+
+
+def sayi_ikame_ozellikleri(k) -> list[tuple[str, object]]:
+    """Sayı değeri uyuşmazlığı ve iki soru tek bir içerik kökünde ayrışıyorsa o iki kelimenin benzerliği."""
+    sozluk = set(k.emb.w2i)
+    onbellek: dict[str, dict[str, str]] = {}
+
+    def kokler(q):
+        if q not in onbellek:
+            onbellek[q] = {stem(w, sozluk): w for w in content_words(strip_politeness(q))}
+        return onbellek[q]
+
+    def sayi(a, b):
+        x, y = sayi_degerleri(a), sayi_degerleri(b)
+        return float(bool(x or y) and x != y)
+
+    def tek(a, b):
+        x, y = kokler(a), kokler(b)
+        return float(len(x.keys() - y.keys()) == 1 and len(y.keys() - x.keys()) == 1)
+
+    def kos(a, b):
+        x, y = kokler(a), kokler(b)
+        if not tek(a, b):
+            return 1.0
+        u = k.emb.word_vector(x[next(iter(x.keys() - y.keys()))])
+        v = k.emb.word_vector(y[next(iter(y.keys() - x.keys()))])
+        if u is None or v is None:
+            return 0.0
+        return float(np.dot(u, v) / max(1e-8, np.linalg.norm(u) * np.linalg.norm(v)))
+
+    return [("sayi_deger_uyusmaz", sayi), ("tek_ikame", tek), ("ikame_kos", kos)]
+
+
 # Öncelik sırasıyla ekler; her biri Kaynaklar alıp (ad, fonksiyon) listesi döndürür.
-EKLER = {"kök bulucu": kok_ozellikleri, "KeNet": kenet_ozellikleri, "kapsam": kapsam_ozellikleri}
+EKLER = {"kök bulucu": kok_ozellikleri, "KeNet": kenet_ozellikleri, "kapsam": kapsam_ozellikleri,
+         "sayı ve ikame": sayi_ikame_ozellikleri}
 # Artırma ekleri: ad → (artırma kodu, üretici); özellik eklerinden sonra denenir.
-ARTIRMA_EKLERI = {"kısaltma artırması": ("kisa", truncation_negatives)}
+ARTIRMA_EKLERI = {"kısaltma artırması": ("kisa", truncation_negatives),
+                  "sayı değiştirme artırması": ("sayi", number_change_negatives),
+                  "kelime ikamesi artırması": ("ikame", substitution_negatives)}
 EK_BILGI = {"kök bulucu": kok_bilgi, "KeNet": kenet_bilgi}
