@@ -7,7 +7,7 @@ from essoru.evaluation import diag_accuracy
 from essoru.extras import EKLER
 from essoru.paths import DIAG, FIGS, REPORTS
 from essoru.pipeline import classifier_step as cs
-from essoru.pipeline import extras_step
+from essoru.pipeline import error_step, extras_step
 from essoru.pipeline.common import log, write_report
 from essoru.plots import dot_plot, reliability_plot
 from essoru.report import aralik, fmt, md_table
@@ -50,6 +50,7 @@ def run() -> dict:
     lr_olcu = cs.degerlendir(v, lr_pu, tam=True)
     _degerlendirme(v, pu, olcu, tab, (lr_pu, lr_olcu), secilen)
     _ablation(v, secilen, olcu, e["alinan"])
+    error_step.run()
     return {**r, "pu": pu, "olcu": olcu, "secilen": secilen}
 
 
