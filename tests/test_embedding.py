@@ -105,3 +105,21 @@ def test_kaydet_yukle(tmp_path):
     y = SubwordEmbedding.load(tmp_path / "emb")
     assert np.allclose(y.word_vector("burs"), m.word_vector("burs"))
     assert np.allclose(y.word_vector("burslarımız"), m.word_vector("burslarımız"))
+
+
+def test_toplu_ici_tekrar_olcegi():
+    m = SubwordEmbedding(tekrar="ortalama")
+    assert np.allclose(m._olcek(np.array([1, 1, 2, 1]), 4), [1 / 3, 1 / 3, 1.0, 1 / 3])
+    m = SubwordEmbedding(tekrar="karekok")
+    assert np.allclose(m._olcek(np.array([1, 1, 2, 1, 1]), 4), [0.5, 0.5, 1.0, 0.5, 0.5])
+    m = SubwordEmbedding(tekrar="toplam")
+    assert np.allclose(m._olcek(np.array([1, 1]), 4), [1.0, 1.0])
+
+
+def test_cokme_yok():
+    m = SubwordEmbedding(dim=16, window=2, negatives=3, epochs=4, lr=0.5, subsample=0.0, min_count=1,
+                         buckets=5000, batch=64, seed=1, tekrar="ortalama")
+    m.fit(_oyuncak_korpus())
+    M = m.vocab_matrix()
+    ort = (M @ M.T)[np.triu_indices(len(M), 1)].mean()
+    assert ort < 0.9
