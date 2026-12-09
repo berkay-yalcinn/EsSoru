@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from essoru.text import normalize, words
+from essoru.text import normalize, turkish_lower, words
 
 # Ham kaynaklar sabit sürüm ve SHA-256 ile tutulur.
 KAYNAKLAR = [
@@ -216,6 +216,29 @@ def load_tapaco_tr(yol: Path) -> pd.DataFrame:
 
 # ---------- Hazırlama zinciri ----------
 
+def load_kenet(yol: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """KeNet XML'inden tek kelimelik lemmaların synset'lerini ve zıt anlam synset çiftlerini okur."""
+    import xml.etree.ElementTree as ET
+
+    lemma, zit = [], set()
+    kelime = None
+    for _, el in ET.iterparse(str(yol), events=("end",)):
+        if el.tag == "Lemma":
+            kelime = turkish_lower(el.get("writtenForm", "").strip())
+        elif el.tag == "Sense" and kelime and " " not in kelime:
+            lemma.append((kelime, el.get("synset")))
+        elif el.tag == "LexicalEntry":
+            kelime = None
+            el.clear()
+        elif el.tag == "Synset":
+            for r in el.findall("SynsetRelation"):
+                if r.get("relType") == "antonym":
+                    zit.add(tuple(sorted((el.get("id"), r.get("target")))))
+            el.clear()
+    return (pd.DataFrame(sorted(set(lemma)), columns=["lemma", "synset"]),
+            pd.DataFrame(sorted(zit), columns=["synset_a", "synset_b"]))
+
+
 def prepare_all(ham: Path, cikti: Path, seed: int = 42) -> dict:
     """Ham dosyalardan işlenmiş bölümleri ve yardımcı metinleri üretir."""
     cikti.mkdir(parents=True, exist_ok=True)
@@ -267,6 +290,13 @@ def prepare_all(ham: Path, cikti: Path, seed: int = 42) -> dict:
     tapaco[["grup", "cumle", "n"]].to_csv(cikti / "tapaco_tr.tsv", sep="\t", index=False)
     istat["tapaco"] = {"cumle": ham_tap, "kalan": len(tapaco), "grup": int(tapaco["grup"].nunique()),
                        "soru_cumlesi": int(tapaco["cumle"].str.strip().str.endswith("?").sum())}
+
+    if (ham / "kenet.xml").exists():
+        lemma, zit = load_kenet(ham / "kenet.xml")
+        lemma.to_csv(cikti / "kenet_lemma.tsv", sep="	", index=False)
+        zit.to_csv(cikti / "kenet_zit.tsv", sep="	", index=False)
+        istat["kenet"] = {"lemma": int(lemma["lemma"].nunique()), "synset": int(lemma["synset"].nunique()),
+                          "zit_cift": len(zit)}
     return istat
 
 

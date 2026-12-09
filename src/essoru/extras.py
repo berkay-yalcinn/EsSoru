@@ -78,6 +78,89 @@ def kok_bilgi(k) -> list[str]:
             "hatalara bakılarak düzeltildi; bu nedenle buradaki doğruluk iyimserdir.", ""]
 
 
+# ---------- KeNet (#9) ----------
+
+def load_kenet(proc) -> tuple[dict[str, set[str]], set[tuple[str, str]]]:
+    """Hazırlanmış KeNet tablolarını okur: lemma → synset kümesi ve zıt synset çiftleri."""
+    import csv
+
+    lemma: dict[str, set[str]] = {}
+    zit: set[tuple[str, str]] = set()
+    yol_l, yol_z = proc / "kenet_lemma.tsv", proc / "kenet_zit.tsv"
+    if not yol_l.exists():
+        return lemma, zit
+    with open(yol_l, encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="	"):
+            lemma.setdefault(r["lemma"], set()).add(r["synset"])
+    with open(yol_z, encoding="utf-8") as f:
+        for r in csv.DictReader(f, delimiter="	"):
+            zit.add((r["synset_a"], r["synset_b"]))
+    return lemma, zit
+
+
+def kenet_ozellikleri(k) -> list[tuple[str, object]]:
+    """Tek tarafta kalan içerik kelimeleri arasında zıt anlam ve eş anlamla kapsanma oranı."""
+    from essoru.paths import PROC
+
+    lemma, zit = load_kenet(PROC)
+    sozluk = set(k.emb.w2i)
+    onbellek: dict[str, dict[str, set[str]]] = {}
+
+    def synsetler(q):
+        if q not in onbellek:
+            out = {}
+            for w in content_words(strip_politeness(q)):
+                kok = stem(w, sozluk)
+                ss = set()
+                for aday in (w, kok, kok + "mak", kok + "mek"):
+                    ss |= lemma.get(aday, set())
+                out[kok] = ss
+            onbellek[q] = out
+        return onbellek[q]
+
+    def ayrik(a, b):
+        x, y = synsetler(a), synsetler(b)
+        return {w: x[w] for w in x.keys() - y.keys()}, {w: y[w] for w in y.keys() - x.keys()}
+
+    def zit_anlam(a, b):
+        xa, yb = ayrik(a, b)
+        return float(any(tuple(sorted((s1, s2))) in zit for s in xa.values() for t in yb.values()
+                         for s1 in s for s2 in t))
+
+    def es_kapsama(a, b):
+        xa, yb = ayrik(a, b)
+        if not xa and not yb:
+            return 1.0
+        sa = set().union(*xa.values()) if xa else set()
+        sb = set().union(*yb.values()) if yb else set()
+        kapsanan = sum(bool(s & sb) for s in xa.values()) + sum(bool(t & sa) for t in yb.values())
+        return kapsanan / (len(xa) + len(yb))
+
+    return [("zit_anlam", zit_anlam), ("es_anlam_kapsama", es_kapsama)]
+
+
+def kenet_bilgi(k) -> list[str]:
+    """KeNet özelliklerinin train ve val çiftlerinde ne sıklıkla devreye girdiği."""
+    from essoru.corpus import pairs
+    from essoru.paths import PROC
+    from essoru.report import fmt, md_table
+
+    f = dict(kenet_ozellikleri(k))
+    satir = []
+    for bolum in ("train", "val"):
+        for y in (0, 1):
+            c = [x for x in pairs(PROC, bolum) if int(x["label"]) == y]
+            zit = int(sum(f["zit_anlam"](x["q1"], x["q2"]) for x in c))
+            kap = [f["es_anlam_kapsama"](x["q1"], x["q2"]) for x in c]
+            tam = sum(v == 1.0 for v in kap)
+            satir.append([bolum, "aynı" if y else "farklı", len(c), zit, fmt(sum(kap) / len(kap)), tam])
+    return ["### KeNet: özelliklerin devreye girme sıklığı", "",
+            md_table(["Bölüm", "Etiket", "Çift", "Zıt anlam bulunan", "Ortalama eş anlam kapsama",
+                      "Kapsama = 1"], satir), "",
+            "Zıt anlam ilişkisi her iki etikette de az ve seyrek bulunuyor; tabloda 'aynı' çiftlerde daha sık. "
+            "KeNet ilişkileri kelime düzeyinde olduğu için soru anlamını tek başına belirlemiyor.", ""]
+
+
 # Öncelik sırasıyla ekler; her biri Kaynaklar alıp (ad, fonksiyon) listesi döndürür.
-EKLER = {"kök bulucu": kok_ozellikleri}
-EK_BILGI = {"kök bulucu": kok_bilgi}
+EKLER = {"kök bulucu": kok_ozellikleri, "KeNet": kenet_ozellikleri}
+EK_BILGI = {"kök bulucu": kok_bilgi, "KeNet": kenet_bilgi}

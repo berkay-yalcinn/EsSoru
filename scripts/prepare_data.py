@@ -56,6 +56,11 @@ def rapor_yaz(istat: dict) -> str:
     s.append(md_table(["Kaynak", "Cümle", "Val/test süzgecinden sonra", "Kelime"], rows))
     s += ["", f"TaPaCo tr: {fmt(tp['grup'])} eş anlamlı grup, {fmt(tp['soru_cumlesi'])} soru cümlesi. "
           "TQP, TaPaCo'nun soru işaretiyle biten gruplarından türetilmiştir.", ""]
+    if "kenet" in istat:
+        k = istat["kenet"]
+        s += ["## KeNet", "",
+              f"Tek kelimelik {fmt(k['lemma'])} lemma, {fmt(k['synset'])} synset, {fmt(k['zit_cift'])} zıt anlamlı "
+              "synset çifti. Yalnızca yerelde, eş/zıt anlam özellikleri için kullanılır (GPL-3.0, dağıtılmaz).", ""]
     return "\n".join(s)
 
 
@@ -63,7 +68,7 @@ def main() -> int:
     istat = prepare_all(RAW, PROC, seed=SEED)
     (PROC / "istatistik.json").write_text(json.dumps(istat, ensure_ascii=False, indent=1), encoding="utf-8")
     REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "veri.md").write_text(rapor_yaz(istat), encoding="utf-8")
+    (REPORTS / "veri.md").write_text(rapor_yaz(istat), encoding="utf-8", newline="\n")
     print(json.dumps(istat["bolumler"], ensure_ascii=False))
     return 0
 
