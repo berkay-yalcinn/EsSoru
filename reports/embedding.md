@@ -2,7 +2,7 @@
 
 Alt parçalı skip-gram + negatif örnekleme (`src/essoru/embedding.py`), NumPy ile elle gradyan, float32. Kelime vektörü: kelime kimliği + harf 3–5 n-gramları (100 bin FNV-1a kovası) + isteğe bağlı BPE parçalarının ortalaması. Mini-batch (512 çift); bir satır toplu içinde k kez geçerse gradyanı k'ya bölünür.
 
-Seçim ölçütü: val'de soru vektörü (ortalama) kosinüsünün **örtüşmeye göre kontrollü** ROC-AUC'si; 0,005 içinde kalanlarda eğitim süresi kısa olan. Ölçüt sonuçlar görüldükten sonra düz AUC'den değiştirildi; gerekçe `docs/secim_kurali.md` değişiklik kaydı 1'de.
+Seçim ölçütü: val'de soru vektörü (ortalama) kosinüsünün **örtüşmeye göre kontrollü** ROC-AUC'si. Ölçüt sonuçlar görüldükten sonra düz AUC'den değiştirildi; gerekçe `docs/secim_kurali.md` değişiklik kaydı 1'de.
 
 Taban: boyut 100, pencere 4, 10 negatif, 8 dönem, lr 1,0, alt örnekleme 1e-4, harf n-gramı, soru korpusu (TurkQP train soruları + TQP).
 
@@ -12,30 +12,30 @@ Eşitlikte (0,005 içinde) hesap maliyeti (token × dönem) düşük olan seçil
 
 | Tabandan fark | Token | Eğitim (sn) | Son kayıp | Val kontrollü AUC | Val AUC [%95] |
 |---|---|---|---|---|---|
-| korpus=soru+leipzig **(seçildi)** | 295.989 | 445,2 | 2,027 | 0,671 | 0,876 [0,840–0,910] |
-| korpus=soru+tapaco | 276.495 | 252,8 | 1,557 | 0,633 | 0,861 [0,822–0,901] |
-| lr=0.25 | 89.400 | 96,1 | 3,252 | 0,628 | 0,835 [0,791–0,875] |
-| subword=ngram+bpe, lr=0.25 | 89.400 | 100,7 | 3,249 | 0,621 | 0,832 [0,788–0,874] |
-| eğitilmemiş (0 dönem, kıyas) | 89.400 | 0,8 | – | 0,617 | 0,878 [0,838–0,913] |
-| window=2, lr=0.25 | 89.400 | 83,0 | 3,269 | 0,617 | 0,830 [0,786–0,871] |
-| subsample=0.001 | 89.400 | 166,2 | 1,731 | 0,608 | 0,848 [0,808–0,889] |
-| subword=ngram+bpe, window=2, lr=0.25 | 89.400 | 88,9 | 3,269 | 0,606 | 0,827 [0,784–0,868] |
-| subword=ngram+bpe, subsample=0.001 | 89.400 | 170,7 | 1,761 | 0,568 | 0,837 [0,795–0,881] |
-| subsample=0.001, window=2 | 89.400 | 144,6 | 1,732 | 0,562 | 0,828 [0,786–0,870] |
-| subword=ngram+bpe | 89.400 | 100,9 | 2,505 | 0,556 | 0,828 [0,782–0,870] |
-| taban | 89.400 | 96,4 | 2,403 | 0,551 | 0,832 [0,788–0,874] |
-| subword=ngram+bpe, subsample=0.001, window=2 | 89.400 | 150,5 | 1,762 | 0,550 | 0,826 [0,783–0,869] |
-| window=2 | 89.400 | 82,9 | 2,666 | 0,550 | 0,813 [0,766–0,858] |
-| subword=ngram+bpe, window=2 | 89.400 | 88,3 | 2,757 | 0,535 | 0,802 [0,755–0,846] |
-| subsample=0.001, lr=0.25 | 89.400 | 166,1 | 3,167 | 0,514 | 0,753 [0,700–0,803] |
-| subword=ngram+bpe, subsample=0.001, lr=0.25 | 89.400 | 170,9 | 3,198 | 0,512 | 0,747 [0,692–0,799] |
-| subsample=0.001, window=2, lr=0.25 | 89.400 | 145,5 | 3,235 | 0,506 | 0,731 [0,675–0,783] |
-| subword=ngram+bpe, subsample=0.001, window=2, lr=0.25 | 89.400 | 149,7 | 3,251 | 0,495 | 0,725 [0,670–0,780] |
+| korpus=soru+leipzig **(seçildi)** | 295.989 | 414,9 | 2,027 | 0,671 | 0,876 [0,840–0,910] |
+| korpus=soru+tapaco | 276.495 | 227,2 | 1,557 | 0,633 | 0,861 [0,822–0,901] |
+| lr=0.25 | 89.400 | 93,0 | 3,252 | 0,628 | 0,835 [0,791–0,875] |
+| subword=ngram+bpe, lr=0.25 | 89.400 | 96,8 | 3,249 | 0,621 | 0,832 [0,788–0,874] |
+| eğitilmemiş (0 dönem, kıyas) | 89.400 | 1,1 | – | 0,617 | 0,878 [0,838–0,913] |
+| window=2, lr=0.25 | 89.400 | 79,9 | 3,269 | 0,617 | 0,830 [0,786–0,871] |
+| subsample=0.001 | 89.400 | 159,4 | 1,731 | 0,608 | 0,848 [0,808–0,889] |
+| subword=ngram+bpe, window=2, lr=0.25 | 89.400 | 85,4 | 3,269 | 0,606 | 0,827 [0,784–0,868] |
+| subword=ngram+bpe, subsample=0.001 | 89.400 | 163,9 | 1,761 | 0,568 | 0,837 [0,795–0,881] |
+| subsample=0.001, window=2 | 89.400 | 139,8 | 1,732 | 0,562 | 0,828 [0,786–0,870] |
+| subword=ngram+bpe | 89.400 | 97,0 | 2,505 | 0,556 | 0,828 [0,782–0,870] |
+| taban | 89.400 | 92,7 | 2,403 | 0,551 | 0,832 [0,788–0,874] |
+| subword=ngram+bpe, subsample=0.001, window=2 | 89.400 | 143,3 | 1,762 | 0,550 | 0,826 [0,783–0,869] |
+| window=2 | 89.400 | 80,8 | 2,666 | 0,550 | 0,813 [0,766–0,858] |
+| subword=ngram+bpe, window=2 | 89.400 | 85,4 | 2,757 | 0,535 | 0,802 [0,755–0,846] |
+| subsample=0.001, lr=0.25 | 89.400 | 159,8 | 3,167 | 0,514 | 0,753 [0,700–0,803] |
+| subword=ngram+bpe, subsample=0.001, lr=0.25 | 89.400 | 163,8 | 3,198 | 0,512 | 0,747 [0,692–0,799] |
+| subsample=0.001, window=2, lr=0.25 | 89.400 | 139,3 | 3,235 | 0,506 | 0,731 [0,675–0,783] |
+| subword=ngram+bpe, subsample=0.001, window=2, lr=0.25 | 89.400 | 143,7 | 3,251 | 0,495 | 0,725 [0,670–0,780] |
 
 Eğitilmemiş satır: kayıp hiç düşmeden, yalnızca rastgele başlatılmış harf n-gramı vektörlerinin ortalaması. Düz val AUC'si 0,878, kontrollü AUC'si 0,617. Eğitimin katkısı bu satırla kıyaslanarak okunmalı.
 
-- soru+tapaco (TaPaCo'dan 50 bin cümle, taban ayar): kontrollü AUC farkı 0,081, düz AUC farkı 0,029, eğitim 253 sn (soru korpusu 96 sn).
-- soru+leipzig (Leipzig'den 15 bin cümle, taban ayar): kontrollü AUC farkı 0,120, düz AUC farkı 0,044, eğitim 445 sn (soru korpusu 96 sn).
+- soru+tapaco (TaPaCo'dan 50 bin cümle, taban ayar): kontrollü AUC farkı 0,081, düz AUC farkı 0,029, eğitim 227 sn (soru korpusu 93 sn).
+- soru+leipzig (Leipzig'den 15 bin cümle, taban ayar): kontrollü AUC farkı 0,120, düz AUC farkı 0,044, eğitim 415 sn (soru korpusu 93 sn).
 
 ![ızgara](grafikler/embedding_izgara.svg)
 
