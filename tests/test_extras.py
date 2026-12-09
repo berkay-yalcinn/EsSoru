@@ -64,3 +64,23 @@ def test_kisaltma_artirmasi():
     out = truncation_negatives(sorular, 10, seed=1)
     assert out and all(y == 0 and len(a.split()) <= 2 and a.lower() in b.lower() for a, b, y in out)
     assert truncation_negatives(sorular, 10, seed=1) == out
+
+
+def test_sayi_degerleri():
+    from essoru.extras import sayi_degerleri
+    assert sayi_degerleri("Birinci sınıflar yurtta kalabilir mi?") == {1}
+    assert sayi_degerleri("2. sınıf öğrencileri staj yapabilir mi?") == {2}
+    assert sayi_degerleri("Bir dersi nasıl bırakırım?") == set()
+    assert sayi_degerleri("Burs 4 yıl mı, 5 yıl mı?") == {4, 5}
+
+
+def test_sayi_ve_ikame_artirmalari():
+    from essoru.augment import number_change_negatives, substitution_negatives
+    from essoru.extras import sayi_degerleri
+    sorular = ["2. sınıf öğrencileri staj yapabilir mi?", "Burs ne zaman verilecek?",
+               "Yurt ücreti ne kadar?", "Kütüphane kaçta açılıyor?"]
+    sayi = number_change_negatives(sorular, 10, seed=1)
+    assert len(sayi) == 1 and sayi[0][2] == 0 and sayi_degerleri(sayi[0][1]) != {2}
+    ik = substitution_negatives(sorular, 10, seed=1)
+    assert ik and all(y == 0 and a != b and len(a.split()) == len(b.split()) for a, b, y in ik)
+    assert substitution_negatives(sorular, 10, seed=1) == ik
