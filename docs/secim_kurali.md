@@ -71,3 +71,8 @@ Tanı setleri geliştirme sırasında Claude (bir dil modeli) tarafından elle y
 - **Ne değişti:** Bütün adayların puanı `puan(a,b) = min(m(a,b), m(a,a), m(b,b))` olarak hesaplanır; m tavansız, kalibre model puanıdır. Raporlarda tavansız ölçü "ham tutarlılık aşımı" adıyla ayrıca verilir. Sınır ve seçim kuralı değişmedi.
 - **Neden:** Olumsuzlama artırmasından sonra ek farkı sınırını geçen adaylar tutarlılık sınırında kaldı (0,10–0,32). İnceleme: kendisiyle eşleşen soru ~0,89–0,96 alırken modelin çok emin olduğu gerçek 'aynı' çiftler 0,999 alıyor; `tur_egilim` özelliğini çıkarmak ya da sınırlamak oranı 0,08–0,27 aralığında bıraktı (ölçüldü, yalnızca bu belgede). Sınırın amacı "bir soru kendisinden daha çok başka bir soruya benzemez" özelliğiydi; tavan bu özelliği yapı gereği sağlar.
 - **Bedel:** Tavanlı sistemde tutarlılık sınırı artık ayırt edici değildir (her aday 0 alır); modelin kendi tutarsızlığı ham sütunda izlenir. Çıkarımda her soru için bir ek model çağrısı gerekir (önbellekli).
+
+### 5. Ek geliştirmelerin ana sisteme alınma kuralı (2026-12-10, ek özelliklerin hiçbiri ölçülmeden önce)
+- Her ek (kök bulucu, KeNet, kapsam/kısaltma, varlık/sayı) seçilen yapılandırmaya (model, artırma, eşik seçimi aynı) eklenerek val'de ölçülür ve `reports/ekler.md` içinde raporlanır.
+- Ana sisteme yalnızca şu durumda alınır: bütün kabul sınırlarını geçer ve seçim ölçütünde seçilen modeli geçer (zor 'farklı' reddi daha yüksek; eşitse val AUC'si 0,005'ten fazla yüksek).
+- Yalnızca rapor amaçlı tanı setlerindeki (tek fark, meydan okuma, zorlama) değişimler raporlanır, karar için kullanılmaz.
