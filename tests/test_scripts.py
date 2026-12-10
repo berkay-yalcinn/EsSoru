@@ -31,3 +31,14 @@ def test_test_betigi_rapor_varsa_calismaz(tmp_path, monkeypatch, capsys):
     assert final_test.main() == 0
     assert rapor.read_text(encoding="utf-8") == "önceki sonuç"
     assert "ikinci kez" in capsys.readouterr().out
+
+
+def test_colab_defteri_testi_kullanmaz():
+    import json
+    from pathlib import Path
+
+    nb = json.loads((Path(__file__).resolve().parents[1] / "notebooks" / "essoru_colab.ipynb").read_text("utf-8"))
+    kod = "\n".join("".join(h["source"]) for h in nb["cells"] if h["cell_type"] == "code")
+    assert "run_all.py" in kod and "launch(" in kod
+    assert "--test-kumesini-kullan" not in kod and "final_test" not in kod
+    assert all(h.get("outputs", []) == [] for h in nb["cells"] if h["cell_type"] == "code")
