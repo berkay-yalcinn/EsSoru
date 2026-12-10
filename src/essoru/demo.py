@@ -1,4 +1,4 @@
-"""Gradio demosu: kelimenin BPE parçaları ve en yakın kelimeleri, iki sorunun karşılaştırılması.
+"""Gradio demosu: iki sorunun karşılaştırılması, benzer soru arama, kelimenin BPE parçaları, kökü ve komşuları.
 
 Çalıştırma: python -m essoru.demo
 """
@@ -7,7 +7,8 @@ import numpy as np
 
 from essoru.features import content_words, strip_politeness
 from essoru.predictor import load_predictor
-from essoru.text import words
+from essoru.stemmer import stem
+from essoru.text import normalize, words
 
 _PU = None
 
@@ -19,16 +20,65 @@ def _pu():
     return _PU
 
 
+def on_eleme(sorgu: str, havuz: list[str], n: int = 200) -> list[str]:
+    """Ortak içerik kelimesi ya da kökü en çok olan n aday; model yalnızca bunları puanlar."""
+    a = content_words(sorgu)
+    ka = {stem(w) for w in a}
+
+    def ortak(q):
+        b = content_words(q)
+        return (len(a & b), len(ka & {stem(w) for w in b}))
+
+    return sorted(havuz, key=lambda q: (-ortak(q)[0], -ortak(q)[1], q))[:n]
+
+
+def benzer_sorular(sorgu: str, havuz: list[str], pu, n: int = 10) -> list[tuple[str, float, str]]:
+    """Havuzdaki sorular 'aynı' olasılığına göre sıralanır; sorgunun kendisi atlanır."""
+    ns = normalize(sorgu)
+    adaylar = [q for q in on_eleme(sorgu, havuz) if normalize(q) != ns]
+    if not adaylar:
+        return []
+    p = pu.score([(sorgu, q) for q in adaylar])
+    sira = sorted(range(len(adaylar)), key=lambda i: (-p[i], adaylar[i]))[:n]
+    return [(adaylar[i], float(p[i]), "aynı" if p[i] > pu.esik else "farklı") for i in sira]
+
+
+_HAVUZ = None
+
+
+def _havuz() -> list[str]:
+    """Train çiftlerindeki farklı sorular (val ve test soruları demoda aranmaz)."""
+    global _HAVUZ
+    if _HAVUZ is None:
+        from essoru.corpus import pairs
+        from essoru.paths import PROC
+
+        _HAVUZ = sorted({q for c in pairs(PROC, "train") for q in (c["q1"], c["q2"])})
+    return _HAVUZ
+
+
+def soru_ara(sorgu: str) -> str:
+    if not sorgu.strip():
+        return "Bir soru girilmeli."
+    out = benzer_sorular(sorgu, _havuz(), _pu())
+    satir = ["| # | Soru | 'aynı' olasılığı | Karar |", "|---|---|---|---|"]
+    satir += [f"| {i + 1} | {q} | {f'{p:.3f}'.replace('.', ',')} | {k} |" for i, (q, p, k) in enumerate(out)]
+    return (f"Havuz: train soruları ({len(_havuz())}). Ortak kelime ya da köke göre ön elenen en çok 200 aday "
+            f"modelle puanlandı. Eşik ({f'{_pu().esik:.3f}'.replace('.', ',')}) val doğruluğuna göre seçildi ve "
+            "cömerttir: model yanlış 'aynı'ya yatkın (bkz. reports/hata_analizi.md); sıralama karardan daha "
+            "anlamlıdır.\n\n" + "\n".join(satir))
+
+
 def kelime_incele(kelime: str) -> tuple[str, str]:
-    """BPE parçaları ve en yakın 10 kelime; vektörü yoksa 'yok'."""
+    """BPE parçaları, kök ve en yakın 10 kelime; vektörü yoksa 'yok'."""
     pu = _pu()
     w = words(kelime)
     if not w:
         return "yok", "yok"
     k = w[0]
     bpe = pu.kaynak.bpe
-    parcalar = " | ".join(p.replace("</w>", "·") for p in bpe.encode_word(k))
     emb = pu.kaynak.emb
+    parcalar = " | ".join(p.replace("</w>", "·") for p in bpe.encode_word(k)) + f"   (kök: {stem(k, set(emb.w2i))})"
     if emb.word_vector(k) is None:
         return parcalar, "yok"
     durum = "sözlükte" if k in emb.w2i else "sözlük dışı (yalnızca alt parçalardan)"
@@ -105,9 +155,13 @@ def arayuz():
                          ["Aldığım burs kaç yıl için geçerli?", "Okulun verdiği burslar kaç yıl geçerli?"],
                          ["Kütüphane ne zaman açılacak?", "Kütüphane ne zaman kapanacak?"],
                          ["burs", "Burs başvurusu nereye yapılır?"]], [a, b])
+        with gr.Tab("Benzer soru ara"):
+            sq = gr.Textbox(label="Soru", value="Burs ne zaman yatırılır?")
+            so = gr.Markdown()
+            gr.Button("Ara").click(soru_ara, sq, so)
         with gr.Tab("Kelime"):
             k = gr.Textbox(label="Kelime", value="burslarımızdan")
-            p = gr.Textbox(label="BPE parçaları (· kelime sonu)")
+            p = gr.Textbox(label="BPE parçaları (· kelime sonu) ve kök")
             n = gr.Textbox(label="En yakın kelimeler", lines=11)
             gr.Button("İncele").click(kelime_incele, k, [p, n])
     return demo
