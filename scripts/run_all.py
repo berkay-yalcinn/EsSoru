@@ -78,8 +78,8 @@ ADIMLAR = [
     ("embedding", "Skip-gram ızgarası ve korpus kolları, val ile seçim, analiz", _embedding),
     ("soru_vektoru", "Soru vektörü seçenekleri ve TF-IDF kıyasları", _soru_vektoru),
     ("siniflandirici", "Aday ızgarası, sınırlar, seçim, ek geliştirmeler, değerlendirme ve ablation", _siniflandirici),
-    ("hiz", "Çıkarım hızı ve adım süreleri raporu", _hiz),
     ("aktif", "Aktif öğrenme aday listesi (etiketleme ekipte)", _aktif),
+    ("hiz", "Çıkarım hızı ve adım süreleri raporu", _hiz),
     ("test", "Test kümesinde tek seferlik son değerlendirme (rapor varsa çalışmaz)", _test),
 ]
 
@@ -114,6 +114,9 @@ def main() -> int:
         fn()
         sureler[ad] = time.perf_counter() - t
         sure_yolu.write_text(json.dumps(sureler, ensure_ascii=False, indent=1), encoding="utf-8")
+        if temiz:
+            (KOK / "artifacts" / "sureler_temiz.json").write_text(
+                json.dumps(sureler, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"=== {ad} bitti: {sureler[ad]:.1f} sn", flush=True)
     print(f"\nToplam: {time.perf_counter() - toplam:.1f} sn")
     return 0

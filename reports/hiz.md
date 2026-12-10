@@ -6,13 +6,13 @@ Tek makinede, NumPy tek iş parçacığıyla ölçüldü (paralel adımlar süre
 
 | Ölçüm | Değer |
 |---|---|
-| model ve kaynakların yüklenmesi | 0,32 sn |
-| val çiftleri, soğuk önbellek (343 çift) | 0,08 sn (4.355 çift/sn) |
-| val çiftleri, sıcak önbellek | 0,5 ms |
-| yeni tek çift (iki yeni soru) | 0,8 ms |
-| BPE kodlama (846 kelime, önbelleksiz) | 231.882 kelime/sn |
-| kelime vektörü (846 kelime) | 46.805 kelime/sn |
-| en yakın 10 komşu (tek kelime) | 28,7 ms |
+| model ve kaynakların yüklenmesi | 0,26 sn |
+| val çiftleri, soğuk önbellek (343 çift) | 0,15 sn (2.329 çift/sn) |
+| val çiftleri, sıcak önbellek | 0,6 ms |
+| yeni tek çift (iki yeni soru) | 1,4 ms |
+| BPE kodlama (846 kelime, önbelleksiz) | 228.790 kelime/sn |
+| kelime vektörü (846 kelime) | 45.277 kelime/sn |
+| en yakın 10 komşu (tek kelime) | 28,6 ms |
 
 ## Zincir adım süreleri (`run_all.py`)
 
@@ -20,14 +20,15 @@ Temiz: `artifacts/` boşken (ham veri indirilmiş). Önbellekli: son çalıştı
 
 | Adım | Temiz (sn) | Önbellekli (sn) |
 |---|---|---|
-| indir | 1,3 | 0,9 |
-| hazirla | 11,8 | 11,7 |
-| tokenizer | 39,3 | 0,6 |
-| embedding | 421,6 | 4,1 |
+| indir | 0,8 | 0,8 |
+| hazirla | 12,8 | 12,8 |
+| tokenizer | 37,2 | 0,5 |
+| embedding | 418,7 | 4,0 |
 | soru_vektoru | 2,8 | 2,8 |
-| siniflandirici | 38,1 | 39,1 |
-| hiz | 1,0 | 1,1 |
+| siniflandirici | 51,7 | 53,0 |
+| aktif | 24,9 | 25,3 |
+| hiz | 1,2 | 1,2 |
 | test | 0,0 | 0,0 |
-| toplam | 515,9 | 60,2 |
+| toplam | 550,0 | 100,3 |
 
 Önbellek: tokenizer ve embedding yapılandırmaları `artifacts/bpe`, `artifacts/emb` altında yapılandırma özetine göre saklanır; ikinci çalıştırmada yeniden eğitilmez.
