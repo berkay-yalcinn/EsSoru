@@ -54,7 +54,7 @@ python -m essoru.demo
 
 Colab: `notebooks/essoru_colab.ipynb` yalnızca zinciri (val), raporları ve demoyu çalıştırır; test kümesine dokunmaz.
 
-## Sonuçlar (val; test henüz kullanılmadı)
+## Sonuçlar (val)
 
 | Yöntem | Doğruluk | ROC-AUC |
 |---|---|---|
@@ -65,6 +65,16 @@ Colab: `notebooks/essoru_colab.ipynb` yalnızca zinciri (val), raporları ve dem
 | **son sistem: + kök bulucu, sayı ve ikame** | **0,898** | **0,948** |
 
 Son sistem bütün kabul sınırlarını geçiyor. Ayrıntılar ve bilinen zayıflıklar `reports/degerlendirme.md` içinde: yüksek örtüşme diliminde zayıf, zor 'farklı' ret 0 (n=7). Eşikler val'de seçildiği için val doğrulukları iyimserdir. TF-IDF BPE ile son sistemin AUC aralıkları örtüşüyor. Tohumlar arası AUC sapması 0,008'dir (`reports/tohum.md`).
+
+## Test kümesi (bir kez kullanıldı)
+
+| Yöntem | Doğruluk [%95] | ROC-AUC [%95] |
+|---|---|---|
+| TF-IDF BPE | 0,770 [0,722–0,811] | 0,851 [0,811–0,887] |
+| embedding kosinüs | 0,790 [0,744–0,830] | 0,903 [0,872–0,932] |
+| **son sistem** | **0,787 [0,741–0,827]** | **0,883 [0,845–0,917]** |
+
+Val'den teste belirgin düşüş var ve testte en yüksek AUC embedding kosinüste. Yorum ve zor çift ölçüleri `reports/test_sonuc.md` içinde. Test sonrasında hiçbir değişiklik yapılmadı.
 
 ## Deneyler (zincirin dışında)
 

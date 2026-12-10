@@ -22,7 +22,7 @@ Dallar birbirinin üstüne kurulur (her dal bir öncekinden çıkar). Oluşturul
 | 15 | docs | Hata analizi raporu | docs/15-hata-analizi | dal hazır, PR metni yazıldı |
 | 16 | feat | Demo iyileştirmeleri | feat/16-demo | dal hazır, PR metni yazıldı |
 | 17 | feat | Aktif öğrenme aday listesi (etiketleme ekipte) | feat/17-aktif-ogrenme | dal hazır, PR metni yazıldı |
-| 18 | docs | Test kümesinde tek seferlik son değerlendirme | docs/18-test | açık |
+| 18 | docs | Test kümesinde tek seferlik son değerlendirme | docs/18-test | yapıldı (test bir kez kullanıldı), PR metni yazıldı |
 | 19 | docs | Colab defteri | docs/19-colab | dal hazır, PR metni yazıldı |
 | 20 | docs | README güncellemesi, zincir süresinin yeniden ölçümü, hafta 4 raporu | docs/20-son-belgeler | dal hazır, PR metni yazıldı |
 

@@ -19,5 +19,10 @@
 - Demodaki benzer soru arama, modelin yanlış 'aynı'ya yatkınlığını gösteriyor: "ne yapmam gerekiyor" kalıbını paylaşan ilgisiz sorular eşiği geçiyor.
 - Tanı setleri Claude tarafından yazıldı. Kök bulucunun kuralları morfem setine bakılarak düzeltildi; o setteki ölçüm iyimserdir.
 
+## Zincir ve test
+- Temiz zincir 550,0 sn, önbellekli 100,3 sn. Bir önceki temiz çalıştırma makine yükü yüzünden 851 sn sürmüştü. İki çalıştırmada seçimler birebir aynıydı.
+- Test kümesi bir kez kullanıldı (#18). Son sistem 0,787 doğruluk ve 0,883 AUC aldı. Val'den belirgin düşüş var; testte en yüksek AUC embedding kosinüste (0,903). Ayrıntı `reports/test_sonuc.md` içinde. Test sonrasında değişiklik yapılmadı.
+
 ## Sonraki adım
-Zincirin temiz çalıştırmayla yeniden ölçülmesi, ardından test kümesinde tek seferlik değerlendirme (#18).
+- Ekip, aktif öğrenme listesini etiketleyebilir.
+- Val/test için daha çok grup gerekiyor: yeni bir ayrımla taze bir test kümesi kurulabilir.
