@@ -14,7 +14,7 @@ def test_run_all_kuru_calisma():
     assert r.returncode == 0
     satirlar = [s for s in r.stdout.splitlines() if s.strip()]
     adlar = [s.split()[1] for s in satirlar]
-    assert adlar == ["indir", "hazirla", "tokenizer", "embedding", "soru_vektoru", "siniflandirici", "hiz", "aktif", "test"]
+    assert adlar == ["indir", "hazirla", "tokenizer", "embedding", "soru_vektoru", "siniflandirici", "aktif", "hiz", "test"]
 
 
 def test_test_betigi_rapor_varsa_calismaz(tmp_path, monkeypatch, capsys):
