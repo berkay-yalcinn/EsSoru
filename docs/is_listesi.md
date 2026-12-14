@@ -1,6 +1,6 @@
-# İş listesi (yerel issue kaydı)
+# İş listesi
 
-Depo şimdilik yalnızca yerelde. Her satır bir GitHub issue'su olarak açılmak üzere yazıldı; dal adı ve PR metni `docs/pr/` altında.
+İşler yerel git'te yürütüldü, sonra https://github.com/berkay-yalcinn/EsSoru deposuna gönderildi. Her satır aynı numaralı bir GitHub issue'su; PR metni issue'ya yorum olarak eklendi ve `docs/pr/` altında duruyor. Dallar `main`'e yerelde ileri birleştirmeyle alındığı için GitHub'da PR açılmadı.
 Dallar birbirinin üstüne kurulur (her dal bir öncekinden çıkar). Oluşturulma sırası: 1–11, 14, 15, 17, 12, 13, 16, 19, 20, 18; birleştirme bu sırayla yapılmalıdır. Hepsi bu sırayla `main`'e ileri birleştirmeyle (fast-forward) alındı; PR metinleri `docs/pr/N.md` içinde.
 
 | No | Tür | Başlık | Dal | Durum |
