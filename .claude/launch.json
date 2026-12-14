@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "essoru-demo",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "essoru.demo"],
+      "port": 7860
+    }
+  ]
+}
