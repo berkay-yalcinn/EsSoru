@@ -54,7 +54,7 @@ python -m essoru.demo
 
 [![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/berkay-yalcinn/EsSoru/blob/main/notebooks/essoru_colab.ipynb)
 
-Colab: `notebooks/essoru_colab.ipynb` yalnızca zinciri (val), raporları ve demoyu çalıştırır; test kümesine dokunmaz. Colab'ın ücretsiz 2 çekirdeğinde zincir, buradaki ~9 dakikadan birkaç kat uzun sürer.
+Colab: `notebooks/essoru_colab.ipynb` bir sunum defteridir. Eğitilmiş son sistemi GitHub Release'ten (`model-v1`) indirir ve SHA-256 ile doğrular; ardından ölçülmüş raporları gösterir ve demoyu açar. Model yeniden eğitilmez, test kümesi kullanılmaz. Eğitim çiftleri (TurkQP) lisansı belirsiz olduğu için Release'e konmadı; defter onları kaynaktan `run_all.py --bitis hazirla` ile yeniden üretir. Bu üretim yerelde birebir aynı dosyaları verdi ve yaklaşık 3,5 dakika sürdü.
 
 ## Sonuçlar (val)
 
