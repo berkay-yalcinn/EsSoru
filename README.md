@@ -47,15 +47,14 @@ Hiç indirilmemiş bir makinede indirme süresi bağlantı hızına göre ekleni
 python -m essoru.demo
 ```
 
-Görünüm `essoru-demo` projesindeki tasarımdan alındı: logo, renkler, hazır örnekler. Hesapların hepsi bu projenin seçilen modeliyle yapılır. Üç sekme var:
-- **İki soruyu karşılaştır:** Beş adımda gösterir.
-  1. Kelimelerin BPE birleştirme adımları.
-  2. Kelime ve soru vektörleri.
-  3. Ortak parça (TF-IDF BPE) ve kelime anlamı (embedding) benzerlikleri.
-  4. Anlam benzerliği yüzdesi, karar ve gerekçeler.
-  5. Yorum.
-- **Benzer soru ara:** Eğitim soruları içinde en yakın 10 soru.
-- **Kelime:** BPE parçaları, kök ve en yakın 10 kelime.
+Görünüm `essoru-demo` projesindeki tasarımdan alındı (logo, renkler). Hesapların hepsi bu projenin seçilen modeliyle yapılır. Arayüz iki soruyu beş adımda karşılaştırır:
+1. Kelimelerin BPE birleştirme adımları.
+2. Kelime ve soru vektörleri.
+3. Ortak parça (TF-IDF BPE) ve kelime anlamı (embedding) benzerlikleri.
+4. Anlam benzerliği yüzdesi, karar ve gerekçeler.
+5. Yorum.
+
+20 hazır örnek var: 10'u üniversite sorusu, 10'u okul dışı konulardan (hava, banka, sağlık, seyahat…). Her onluğun yarısı aynı, yarısı farklı anlamda; model hepsinde doğru tarafta. Model üniversite soruları üzerinde eğitildiği için okul dışı konularda "aynı" demeye daha yatkındır.
 
 [![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/berkay-yalcinn/EsSoru/blob/main/notebooks/essoru_colab.ipynb)
 

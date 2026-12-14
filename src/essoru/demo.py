@@ -1,4 +1,4 @@
-"""Gradio demosu: iki soruyu adım adım karşılaştırma, benzer soru arama ve kelime inceleme.
+"""Gradio demosu: iki soruyu adım adım karşılaştırma.
 
 Çalıştırma: python -m essoru.demo [--share]
 
@@ -19,14 +19,14 @@ from essoru.features import content_words, has_negation, strip_politeness
 from essoru.predictor import load_predictor
 from essoru.qtype import question_types
 from essoru.stemmer import stem
-from essoru.text import normalize, words
+from essoru.text import words
 
 LOGO_FILE = Path(__file__).resolve().parent / "assets" / "logo.webp"
 
 # Logodaki iki renk.
 NAVY, BLUE = "#0a3296", "#009edf"
 
-# Hazır örnekler: ilk beşi aynı, son beşi farklı anlamda; seçilen model hepsinde doğru tarafta puan veriyor.
+# Hazır örnekler: her onluğun ilk beşi aynı, son beşi farklı anlamda; seçilen model hepsinde doğru tarafta puan veriyor.
 EXAMPLES = [
     ["Burs için nereye başvurmalıyım?", "Burs başvurusu nereye yapılır?"],
     ["Ders kaydımı yapamadım ne yapmalıyım?", "Belirlenen tarihlerde ders kaydı yapamadım, ne yapmam gerekiyor?"],
@@ -38,6 +38,17 @@ EXAMPLES = [
     ["Staj zorunlu mu?", "Staj kaç gün sürüyor?"],
     ["Mezuniyet töreni ne zaman yapılacak?", "Mezun olmak için kaç kredi gerekiyor?"],
     ["Yurt ücretleri ne kadar?", "Kütüphane saat kaçta kapanıyor?"],
+    # Okul dışından: model üniversite soruları üzerinde eğitildi; bu çiftlerde de doğru tarafta ve eşikten uzak.
+    ["Bu akşam hava yağmurlu olacak mı?", "Akşam yağmur yağacak mı?"],
+    ["Kredi kartımı kaybettim ne yapmalıyım?", "Kredi kartım kayboldu, ne yapmam gerekiyor?"],
+    ["Uçağa kaç kilo bagaj alabilirim?", "Uçakta bagaj sınırı kaç kilo?"],
+    ["Elektrik faturası nasıl ödenir?", "Elektrik faturamı nereden ödeyebilirim?"],
+    ["Hastaneden nasıl randevu alırım?", "Hastane randevusu nasıl alınır?"],
+    ["Kira artış oranı ne kadar?", "Ev sahibi beni evden çıkarabilir mi?"],
+    ["En yakın eczane nerede?", "Baş ağrısı için hangi ilacı almalıyım?"],
+    ["Pasaport başvurusu nasıl yapılır?", "Vize için hangi belgeler gerekiyor?"],
+    ["Maç saat kaçta başlayacak?", "Maçı hangi takım kazandı?"],
+    ["Günde kaç bardak su içmeliyim?", "Kahve sağlığa zararlı mı?"],
 ]
 
 TYPE_NAMES = {"zaman": "ne zaman", "yer": "nerede / nereye", "kim": "kim", "neden": "neden", "nasil": "nasıl",
@@ -203,9 +214,6 @@ footer, .show-api, .built-with {display: none !important;}
 .es .ikon {width: 22px; height: 22px; border-radius: 50%; flex: none; display: flex; align-items: center;
   justify-content: center; font-size: 13px; font-weight: 700; color: #fff;}
 .es .ikon.iyi {background: #16a34a;} .es .ikon.kotu {background: #dc2626;} .es .ikon.bilgi {background: #64748b;}
-.es table.liste {border-collapse: collapse; width: 100%;}
-.es table.liste th, .es table.liste td {padding: 8px; border-bottom: 1px solid var(--border-color-primary); text-align: left;}
-.es table.liste td.sayi {text-align: right; font-family: var(--font-mono); white-space: nowrap;}
 @media (max-width: 640px) {.es .olcumler {grid-template-columns: 1fr;}}
 """
 
@@ -365,86 +373,6 @@ def commentary(r: dict) -> str:
     return topic + body + edge
 
 
-# ---------- benzer soru arama ve kelime ----------
-
-def on_eleme(sorgu: str, havuz: list[str], n: int = 200) -> list[str]:
-    """Ortak içerik kelimesi ya da kökü en çok olan n aday; model yalnızca bunları puanlar."""
-    a = content_words(sorgu)
-    ka = {stem(w) for w in a}
-
-    def ortak(q):
-        b = content_words(q)
-        return (len(a & b), len(ka & {stem(w) for w in b}))
-
-    return sorted(havuz, key=lambda q: (-ortak(q)[0], -ortak(q)[1], q))[:n]
-
-
-def benzer_sorular(sorgu: str, havuz: list[str], pu, n: int = 10) -> list[tuple[str, float, str]]:
-    """Havuzdaki sorular 'aynı' olasılığına göre sıralanır; sorgunun kendisi atlanır."""
-    ns = normalize(sorgu)
-    adaylar = [q for q in on_eleme(sorgu, havuz) if normalize(q) != ns]
-    if not adaylar:
-        return []
-    p = pu.score([(sorgu, q) for q in adaylar])
-    sira = sorted(range(len(adaylar)), key=lambda i: (-p[i], adaylar[i]))[:n]
-    return [(adaylar[i], float(p[i]), "aynı" if p[i] > pu.esik else "farklı") for i in sira]
-
-
-_HAVUZ = None
-
-
-def _havuz() -> list[str]:
-    """Train çiftlerindeki farklı sorular (val ve test soruları demoda aranmaz)."""
-    global _HAVUZ
-    if _HAVUZ is None:
-        from essoru.corpus import pairs
-        from essoru.paths import PROC
-
-        _HAVUZ = sorted({q for c in pairs(PROC, "train") for q in (c["q1"], c["q2"])})
-    return _HAVUZ
-
-
-def soru_ara_html(sorgu: str) -> str:
-    if not sorgu.strip():
-        return '<div class="es"><div class="kart">Bir soru yazın.</div></div>'
-    pu = _pu()
-    out = benzer_sorular(sorgu, _havuz(), pu)
-    satir = "".join(f"<tr><td>{i + 1}</td><td>{escape(q)}</td><td class='sayi'>%{to_score(p)}</td><td>{k}</td></tr>"
-                    for i, (q, p, k) in enumerate(out))
-    return ('<div class="es"><div class="kart">'
-            f'<p class="aciklama">Eğitim soruları ({len(_havuz())}) içinde ortak kelime ya da köke göre ön elenen en '
-            f'çok 200 aday modelle puanlandı. Karar sınırı %{to_score(pu.esik)}; model "aynı" demeye yatkın '
-            'olduğu için sıralama karardan daha anlamlıdır.</p>'
-            '<table class="liste"><tr><th>#</th><th>Soru</th><th>Benzerlik</th><th>Karar</th></tr>'
-            f"{satir}</table></div></div>")
-
-
-def kelime_html(kelime: str) -> str:
-    w = words(kelime)
-    if not w:
-        return '<div class="es"><div class="kart">Bir kelime yazın.</div></div>'
-    k = w[0]
-    kay = _pu().kaynak
-    emb = kay.emb
-    r = {"word": k, "steps": []}
-    for a in kay.bpe.merge_steps(k):
-        g = [p.replace("</w>", "") for p in a if p != "</w>"]
-        if not r["steps"] or g != r["steps"][-1]:
-            r["steps"].append(g)
-    kok = stem(k, set(emb.w2i))
-    if emb.word_vector(k) is None:
-        komsu = "<p>Bu kelimenin vektörü kurulamadı.</p>"
-    else:
-        durum = "sözlükte" if k in emb.w2i else "sözlük dışı: vektör harf parçalarından kuruldu"
-        satir = "".join(f"<tr><td>{i + 1}</td><td>{escape(x)}</td><td class='sayi'>{c:.3f}</td></tr>".replace(".", ",")
-                        for i, (x, c) in enumerate(emb.most_similar(k, 10)))
-        komsu = (f'<p class="aciklama">{durum}</p><table class="liste"><tr><th>#</th><th>Kelime</th>'
-                 f"<th>Kosinüs</th></tr>{satir}</table>")
-    return ('<div class="es">'
-            + _card(1, "Parçalar", f"Kökü: <b>{escape(kok)}</b>", f'<div class="merdivenler">{_ladder(r)}</div>')
-            + _card(2, "En yakın 10 kelime", "Vektörü en çok aynı yöne bakan kelimeler.", komsu) + "</div>")
-
-
 # ---------- arayüz ----------
 
 def arayuz():
@@ -460,30 +388,17 @@ def arayuz():
         gr.HTML(f'<div id="baslik"><img src="{logo_data_uri()}" alt="EşSoru logosu"><h1>EşSoru</h1>'
                 "<p>Aklınızdaki iki soruyu yazın. Ne kadar benzediklerini ve sistemin bu sonuca nasıl vardığını "
                 "adım adım görün.</p></div>")
-        with gr.Tab("İki soruyu karşılaştır"):
-            with gr.Row(equal_height=True):
-                q1 = gr.Textbox(label="1. soru", placeholder="Örnek: Bursum ne zaman başlayacak?")
-                q2 = gr.Textbox(label="2. soru", placeholder="Örnek: Burs ödemeleri ne zaman başlıyor?")
-            button = gr.Button("Karşılaştır", variant="primary", size="lg")
-            with gr.Accordion(f"Hazır örnekler ({len(EXAMPLES)} soru çifti)", open=False):
-                gr.Examples(EXAMPLES, [q1, q2], label="Bir çifte tıklayın, sonra Karşılaştır'a basın",
-                            examples_per_page=len(EXAMPLES))
-            out = gr.HTML()
-            button.click(karsilastir, [q1, q2], out)
-            q1.submit(karsilastir, [q1, q2], out)
-            q2.submit(karsilastir, [q1, q2], out)
-        with gr.Tab("Benzer soru ara"):
-            sq = gr.Textbox(label="Soru", placeholder="Örnek: Burs ne zaman yatırılır?")
-            sb = gr.Button("Ara", variant="primary")
-            so = gr.HTML()
-            sb.click(soru_ara_html, sq, so)
-            sq.submit(soru_ara_html, sq, so)
-        with gr.Tab("Kelime"):
-            kq = gr.Textbox(label="Kelime", placeholder="Örnek: burslarımızdan")
-            kb = gr.Button("İncele", variant="primary")
-            ko = gr.HTML()
-            kb.click(kelime_html, kq, ko)
-            kq.submit(kelime_html, kq, ko)
+        with gr.Row(equal_height=True):
+            q1 = gr.Textbox(label="1. soru", placeholder="Örnek: Bursum ne zaman başlayacak?")
+            q2 = gr.Textbox(label="2. soru", placeholder="Örnek: Burs ödemeleri ne zaman başlıyor?")
+        button = gr.Button("Karşılaştır", variant="primary", size="lg")
+        with gr.Accordion(f"Hazır örnekler ({len(EXAMPLES)} soru çifti)", open=False):
+            gr.Examples(EXAMPLES, [q1, q2], label="Bir çifte tıklayın, sonra Karşılaştır'a basın",
+                        examples_per_page=len(EXAMPLES))
+        out = gr.HTML()
+        button.click(karsilastir, [q1, q2], out)
+        q1.submit(karsilastir, [q1, q2], out)
+        q2.submit(karsilastir, [q1, q2], out)
     return app
 
 
