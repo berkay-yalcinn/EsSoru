@@ -52,7 +52,9 @@ python -m essoru.demo
 - **Benzer soru ara:** train soruları içinde en yakın 10 soru.
 - **Kelime:** BPE parçaları, kök, en yakın 10 kelime; sözlük dışı kelimeler için vektör alt parçalardan kurulur.
 
-Colab: `notebooks/essoru_colab.ipynb` yalnızca zinciri (val), raporları ve demoyu çalıştırır; test kümesine dokunmaz.
+[![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/berkay-yalcinn/EsSoru/blob/main/notebooks/essoru_colab.ipynb)
+
+Colab: `notebooks/essoru_colab.ipynb` yalnızca zinciri (val), raporları ve demoyu çalıştırır; test kümesine dokunmaz. Colab'ın ücretsiz 2 çekirdeğinde zincir, buradaki ~9 dakikadan birkaç kat uzun sürer.
 
 ## Sonuçlar (val)
 
