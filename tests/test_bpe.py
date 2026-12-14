@@ -84,3 +84,13 @@ def test_nadir_karakter_esigi():
     b = BPE().train(kelimeler, vocab_size=30, min_char_freq=5)
     assert "漢" not in b.vocab
     assert b.vocab["<unk>"] in b.encode_ids("漢字")
+
+
+def test_birlestirme_adimlari_harflerden_son_parcalara():
+    from essoru.bpe import BPE
+
+    b = BPE().train({"burs": 10, "burslar": 5, "kurs": 3}, vocab_size=40)
+    adimlar = b.merge_steps("burslar")
+    assert adimlar[0] == ["b", "u", "r", "s", "l", "a", "r</w>"]
+    assert adimlar[-1] == b.encode_word("burslar")
+    assert all(len(x) > len(y) for x, y in zip(adimlar, adimlar[1:]))
