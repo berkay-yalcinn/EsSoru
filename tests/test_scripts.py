@@ -33,12 +33,14 @@ def test_test_betigi_rapor_varsa_calismaz(tmp_path, monkeypatch, capsys):
     assert "ikinci kez" in capsys.readouterr().out
 
 
-def test_colab_defteri_testi_kullanmaz():
+def test_colab_defteri_yalnizca_arayuz():
     import json
     from pathlib import Path
 
     nb = json.loads((Path(__file__).resolve().parents[1] / "notebooks" / "essoru_colab.ipynb").read_text("utf-8"))
-    kod = "\n".join("".join(h["source"]) for h in nb["cells"] if h["cell_type"] == "code")
-    assert "run_all.py" in kod and "launch(" in kod
-    assert "--test-kumesini-kullan" not in kod and "final_test" not in kod
+    kodlar = ["".join(h["source"]) for h in nb["cells"] if h["cell_type"] == "code"]
+    kod = "\n".join(kodlar)
+    assert len(kodlar) == 2 and "launch(" in kodlar[-1]
+    assert "sha256" in kod and "demo_paketi" in kod
+    assert "run_all.py" not in kod and "final_test" not in kod and "--test-kumesini-kullan" not in kod
     assert all(h.get("outputs", []) == [] for h in nb["cells"] if h["cell_type"] == "code")
