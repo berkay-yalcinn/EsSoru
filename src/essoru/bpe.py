@@ -131,6 +131,18 @@ class BPE:
         self._onbellek[kelime] = s
         return s
 
+    def merge_steps(self, kelime: str) -> list[list[str]]:
+        """Harflerden son parçalara her birleştirme adımındaki parça listesi; demoda gösterilir."""
+        s = _semboller(kelime)
+        adimlar = [s]
+        while len(s) > 1:
+            en_iyi = min((c for c in zip(s, s[1:]) if c in self.ranks), key=self.ranks.get, default=None)
+            if en_iyi is None:
+                break
+            s = _birlestir(s, *en_iyi)
+            adimlar.append(s)
+        return adimlar
+
     def encode(self, metin: str) -> list[str]:
         """Metni temizler ve parça listesine çevirir."""
         cikti = []

@@ -47,10 +47,15 @@ Hiç indirilmemiş bir makinede indirme süresi bağlantı hızına göre ekleni
 python -m essoru.demo
 ```
 
-Üç sekme:
-- **Soru çifti:** karar, olasılık, yalnızca bir soruda geçen içerik kelimeleri, puanı en çok düşüren/artıran özellikler, kısa girdi uyarısı.
-- **Benzer soru ara:** train soruları içinde en yakın 10 soru.
-- **Kelime:** BPE parçaları, kök, en yakın 10 kelime; sözlük dışı kelimeler için vektör alt parçalardan kurulur.
+Görünüm `essoru-demo` projesindeki tasarımdan alındı: logo, renkler, hazır örnekler. Hesapların hepsi bu projenin seçilen modeliyle yapılır. Üç sekme var:
+- **İki soruyu karşılaştır:** Beş adımda gösterir.
+  1. Kelimelerin BPE birleştirme adımları.
+  2. Kelime ve soru vektörleri.
+  3. Ortak parça (TF-IDF BPE) ve kelime anlamı (embedding) benzerlikleri.
+  4. Anlam benzerliği yüzdesi, karar ve gerekçeler.
+  5. Yorum.
+- **Benzer soru ara:** Eğitim soruları içinde en yakın 10 soru.
+- **Kelime:** BPE parçaları, kök ve en yakın 10 kelime.
 
 [![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/berkay-yalcinn/EsSoru/blob/main/notebooks/essoru_colab.ipynb)
 
