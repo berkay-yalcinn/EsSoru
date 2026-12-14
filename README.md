@@ -54,7 +54,7 @@ python -m essoru.demo
 
 [![Colab'da aç](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/berkay-yalcinn/EsSoru/blob/main/notebooks/essoru_colab.ipynb)
 
-Colab: `notebooks/essoru_colab.ipynb` bir sunum defteridir. Eğitilmiş son sistemi GitHub Release'ten (`model-v1`) indirir ve SHA-256 ile doğrular; ardından ölçülmüş raporları gösterir ve demoyu açar. Model yeniden eğitilmez, test kümesi kullanılmaz. Eğitim çiftleri (TurkQP) lisansı belirsiz olduğu için Release'e konmadı; defter onları kaynaktan `run_all.py --bitis hazirla` ile yeniden üretir. Bu üretim yerelde birebir aynı dosyaları verdi ve yaklaşık 3,5 dakika sürdü.
+Colab: `notebooks/essoru_colab.ipynb` yalnızca demoyu açar; eğitim yapılmaz. İki hücreden oluşur: kurulum ve başlatma (yaklaşık 1 dakika). Eğitilmiş model ve demonun kullandığı eğitim soruları, GitHub Release `model-v1` içindeki `demo_paketi.tar.gz` dosyasından indirilir ve SHA-256 ile doğrulanır. Eğitim soruları TurkQP'den gelir; TurkQP'nin kaynağında lisans belirtilmemiştir. Modeli sıfırdan üretmek için `python scripts/run_all.py` kullanılır.
 
 ## Sonuçlar (val)
 
